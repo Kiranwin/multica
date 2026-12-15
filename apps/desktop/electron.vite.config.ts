@@ -14,7 +14,7 @@ export default defineConfig({
     // externalized `require("@electron-toolkit/preload")` would throw and
     // every contextBridge API would vanish. electron-vite emits preload as a
     // single CJS bundle, which is exactly what the sandbox requires.
-    plugins: [externalizeDepsPlugin({ exclude: ["@electron-toolkit/preload"] })],
+    plugins: [externalizeDepsPlugin({ exclude: ["@electron-toolkit/preload", "@multica/core"] })],
   },
   renderer: {
     server: {
