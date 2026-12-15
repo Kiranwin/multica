@@ -1,4 +1,5 @@
 import { useId, useRef, useState } from "react";
+import { isImeComposing } from "@multica/core/utils";
 import { Button } from "@multica/ui/components/ui/button";
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@multica/ui/components/ui/popover";
 import { ExternalLink, Hash, Search } from "@multica/ui/icons";
@@ -39,7 +40,8 @@ export function ProjectCanvasSearch({ cards, projectName, onLocate }: {
         <input ref={input} aria-label={label} placeholder={label} value={query}
           className="h-8 rounded-md border bg-background px-2 text-label"
           onChange={(event) => setQuery(event.target.value)} onKeyDown={(event) => {
-            if (event.key === "Enter" && !event.nativeEvent.isComposing && matches[0]) {
+            if (isImeComposing(event)) return;
+            if (event.key === "Enter" && matches[0]) {
               event.preventDefault();
               locate(matches[0].id);
             }
