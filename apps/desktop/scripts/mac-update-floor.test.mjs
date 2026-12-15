@@ -87,6 +87,17 @@ describe("mac-update-floor beforePack hook", () => {
     expect(config.publish).toBeNull();
     expect(config.mac.minimumSystemVersion).toBe("13.0.0");
   });
+
+  it("excludes changing workspace build caches from the application archive", () => {
+    const config = yaml.load(
+      readFileSync(resolve(desktopRoot, "electron-builder.yml"), "utf8"),
+    );
+    expect(config.files).toEqual(expect.arrayContaining([
+      "!**/.turbo{,/**}",
+      "!**/.next{,/**}",
+      "!**/.vite{,/**}",
+    ]));
+  });
 });
 
 describe("installed clients (electron-updater 6.8.3) consuming the new metadata", () => {

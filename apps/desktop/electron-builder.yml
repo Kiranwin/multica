@@ -10,6 +10,10 @@ files:
   # ASAR header generation and file copying, invalidating subsequent offsets.
   - "!**/.turbo/**"
   - "!**/.vscode/*"
+  # Workspace dependencies can contain active Turbo logs and build caches.
+  - "!**/.turbo{,/**}"
+  - "!**/.next{,/**}"
+  - "!**/.vite{,/**}"
   - "!src/*"
   - "!electron.vite.config.*"
   - "!{.eslintignore,.eslintrc.cjs,.prettierignore,.prettierrc.yaml,dev-app-update.yml,CHANGELOG.md,README.md}"
