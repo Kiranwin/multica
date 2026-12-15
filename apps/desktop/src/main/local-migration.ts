@@ -3,7 +3,6 @@ import { basename, join } from "node:path";
 
 const projectDirectories = [
   "project-file-grants",
-  "project-canvases",
   "project-canvas-references",
   "project-versions",
 ];
