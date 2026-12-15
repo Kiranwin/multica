@@ -20,7 +20,7 @@ import { SpacePanelContent } from "./space-panel";
  * Below `md` the rail and the current space's panel move into one sheet,
  * opened by the page header's nav trigger.
  */
-export function CompactNavSheet() {
+export function CompactNavSheet({ projectPanel }: { projectPanel?: () => React.ReactNode }) {
   const { t } = useT("layout");
   const { isCompact, openMobile, setOpenMobile } = useSidebar();
   const { pathname } = useNavigation();
@@ -56,7 +56,7 @@ export function CompactNavSheet() {
         {hasPanel && (
           <div className="my-2 mr-2 flex w-[260px] min-w-0 flex-col overflow-hidden rounded-xl bg-page-canvas shadow-surface ring-1 ring-surface-border">
             <PanelScrollFadeContext.Provider value={!coarsePointer}>
-              <SpacePanelContent space={shell?.space ?? null} />
+              <SpacePanelContent space={shell?.space ?? null} projectPanel={projectPanel} />
             </PanelScrollFadeContext.Provider>
           </div>
         )}

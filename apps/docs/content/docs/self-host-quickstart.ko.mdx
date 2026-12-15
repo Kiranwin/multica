@@ -344,7 +344,9 @@ docker compose -f docker-compose.selfhost.yml down
 ```
 
 <Callout type="warning">
-`docker compose down`은 `pgdata`와 `backend_uploads`를 유지합니다. `-v`를 추가하면 데이터베이스를 포함한 이 data volume이 삭제됩니다. 인스턴스를 비우려는 것이 확실하지 않다면 `docker compose down -v`를 실행하지 마세요.
+`docker compose down`은 `pgdata`, `backend_uploads` 및 `backend_project_repositories`를 유지합니다. `-v`를 추가하면 데이터베이스를 포함한 이 data volume이 삭제됩니다. 인스턴스를 비우려는 것이 확실하지 않다면 `docker compose down -v`를 실행하지 마세요.
+
+제출한 버전을 저장하는 `backend_project_repositories` 볼륨을 데이터베이스와 함께 백업하세요. `PROJECT_REPOSITORIES_DIR`를 설정하면 해당 디렉터리를 영구 저장소에 두고 모든 백엔드 인스턴스가 공유하도록 하세요.
 </Callout>
 
 ## 업그레이드
@@ -453,6 +455,8 @@ HTTP 200이면서 두 검사가 모두 `ok`가 아니라면 새 버전이 migrat
 <Accordion title="Kubernetes에서 업그레이드" id="kubernetes">
 
 Helm은 자체 업그레이드 경로가 있습니다. values 파일에서 `images.backend.tag` / `images.frontend.tag`를 원하는 릴리스로 설정한 뒤 `helm upgrade`를 실행하세요. 태그가 바뀌면 파드 스펙이 바뀌므로 Kubernetes가 새 이미지를 받아 Deployment를 롤아웃합니다. 이것이 확실한 경로입니다.
+
+Helm 차트는 제출한 프로젝트 버전을 위해 별도의 `backend.projectRepositories.persistence` PVC를 만들며 기본적으로 활성화됩니다. PostgreSQL과 함께 백업하세요. 백엔드 복제본을 여러 개 실행한다면 저장소 데이터를 공유할 수 있도록 호환되는 `ReadWriteMany` 스토리지 클래스를 사용하세요.
 
 `kubectl -n multica rollout restart`는 그 자체로는 업그레이드가 **아닙니다**. 차트는 `pullPolicy: IfNotPresent`로 배포되므로(`deploy/helm/multica/values.yaml`), 해당 태그를 이미 캐시한 노드는 예전 이미지를 재사용하고 restart를 해도 아무것도 바뀌지 않습니다. `MULTICA_IMAGE_TAG` 고정과 같은 부류의 함정입니다. 부동 태그로 이 방식을 쓰려면 먼저 `images.backend.pullPolicy` / `images.frontend.pullPolicy`를 `Always`로 설정하세요. 저장소의 [Self-hosting guide](https://github.com/multica-ai/multica/blob/main/SELF_HOSTING.md#kubernetes-deployment-alternative)를 참고하세요.
 

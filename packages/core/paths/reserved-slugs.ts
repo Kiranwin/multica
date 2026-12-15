@@ -291,11 +291,13 @@ export const RESERVED_SLUGS: ReadonlySet<string> = new Set([
   // page; `teams` is reserved for future team management.
   "issues",
   "projects",
+  "project-files",
   "autopilots",
   "agents",
   "squads",
   "inbox",
   "my-issues",
+  "workbench",
   "views",
   "usage",
   "runtimes",

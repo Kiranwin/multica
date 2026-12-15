@@ -17,6 +17,7 @@ import { partitionAggregatedSearchResults } from "@multica/core/search/cancelled
 import type { SearchDocResult, SearchIssueResult, SearchProjectResult } from "@multica/core/types";
 import { useComposioAvailable } from "../common/use-composio-available";
 import { useT } from "../i18n";
+import { isDesktopShell } from "../platform/local-directory";
 import { useAgentCommandGroup, useAutopilotCommandGroup, useChatCommandGroup, useInboxCommandGroup, useProjectCommandGroup } from "./commands/context-commands";
 import { useGlobalCommands } from "./commands/global-commands";
 import { useIssueCommandGroup } from "./commands/issue-commands";
@@ -45,12 +46,14 @@ import { useDocSearch } from "./use-doc-search";
 // total Record so adding a workspace page is a compile error until its
 // keywords are filled in.
 const PAGE_KEYWORDS: Record<WorkspacePageKey, string[]> = {
+  workbench: ["workbench", "home", "工作台"],
   inbox: ["inbox", "notifications", "收件箱", "通知"],
   chat: ["chat", "messages", "conversation", "聊天", "消息", "对话"],
   myIssues: ["my", "issues", "assigned", "mine", "我的", "任务"],
   issues: ["issues", "tasks", "bugs", "任务"],
   views: ["views", "saved", "filters", "视图", "筛选"],
   projects: ["projects", "kanban", "项目"],
+  projectFiles: ["files", "mind map", "项目文件", "导图"],
   autopilots: ["autopilot", "autopilots", "automation", "schedule", "cron", "webhook", "自动化", "定时"],
   agents: ["agents", "bots", "ai", "智能体"],
   squads: ["squads", "teams", "小队", "团队"],
@@ -225,14 +228,17 @@ export function useRootModel(
   const frecency = useCommandFrecencyStore(selectCommandFrecencyEntries);
 
   const appsAvailable = useComposioAvailable();
+  const desktop = isDesktopShell();
   const navPages = useMemo<NavPage[]>(
     () =>
-      NAV_PAGE_KEYS.filter((key) => key !== "apps" || appsAvailable).map((key) => ({
+      NAV_PAGE_KEYS.filter((key) =>
+        (key !== "apps" || appsAvailable) && ((key !== "workbench" && key !== "projectFiles") || desktop),
+      ).map((key) => ({
         key,
         label: tNav(($) => $.nav[WORKSPACE_PAGES[key].navKey]),
         keywords: PAGE_KEYWORDS[key],
       })),
-    [tNav, appsAvailable],
+    [tNav, appsAvailable, desktop],
   );
 
   return useMemo<RootModel>(() => {

@@ -60,6 +60,7 @@ playwright/.cache/
 # context (agent workspace)
 .context
 .agent_context/
+.codegraph/
 .multica/*
 !.multica/environments.toml
 
@@ -93,3 +94,4 @@ perf-report/
 venv/
 # The production example is a tracked template; `.env*` above would hide it.
 !apps/mobile/.env.production.example
+.codegraph/

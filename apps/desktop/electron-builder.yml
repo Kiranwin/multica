@@ -3,6 +3,9 @@ productName: Multica
 directories:
   buildResources: build
 files:
+  # Live Turbo logs in the app and workspace dependencies can grow between
+  # ASAR header generation and file copying, invalidating subsequent offsets.
+  - "!**/.turbo/**"
   - "!**/.vscode/*"
   - "!src/*"
   - "!electron.vite.config.*"

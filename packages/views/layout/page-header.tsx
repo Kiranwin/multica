@@ -70,7 +70,7 @@ export function CollapsedNavTrigger() {
   // before hydration.
   const collapsed = shell
     ? shell.hasPanel
-      ? sidebar.state === "collapsed"
+      ? !shell.panelOpen
       : shell.listCollapsed
     : false;
   const className = shell ? (collapsed ? undefined : "md:hidden") : "lg:hidden";

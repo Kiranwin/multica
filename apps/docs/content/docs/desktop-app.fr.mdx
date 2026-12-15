@@ -46,6 +46,8 @@ Le CLI intégré à Desktop sert uniquement au runtime géré par l'application.
 
 ## Onglets de Desktop
 
+Les nouveaux onglets ouvrent l’**Accueil**, également accessible via l’icône **Accueil** dans la barre latérale principale. Il présente vos tâches ouvertes et en retard, les projets visibles en cours et les échéances du jour sélectionné. Les notes rapides sont enregistrées sur cet appareil pour le compte et l’espace de travail actuels.
+
 Desktop enregistre les onglets par espace de travail. Par exemple, si vous ouvrez trois tâches dans l'espace de travail A puis passez à l'espace de travail B, vous voyez les onglets propres à B ; revenez à A et les trois onglets précédents sont toujours là.
 
 <DesktopTabsDemo />
@@ -55,6 +57,22 @@ Une même ressource ne s'ouvre qu'une seule fois dans l'espace de travail couran
 Quand vous passez d’une disposition à l’autre dans un onglet (Tableau, Liste, Grille, Couloirs ou Gantt), chacune conserve sa position de défilement. Dans le tableau, vous retrouvez aussi la même colonne à l’écran et la même position dans chaque colonne.
 
 La déconnexion efface tous les onglets enregistrés sur la machine : la personne suivante qui se connecte ne voit jamais les pages laissées par le compte précédent.
+
+## Fichiers de projet
+
+Ouvrez **Projets** dans la barre latérale principale pour voir les projets accessibles dans l’espace de travail actif, puis sélectionnez-en un pour ouvrir son canevas. Voir les [ressources du projet](/project-resources) pour associer un dossier local. La liste des projets et le panneau de fichiers sont fermés par défaut. Utilisez **Projets** dans l’en-tête pour changer de projet et **Dossier** sur le canevas pour afficher les fichiers et les versions. **Rechercher sur le tableau** permet de localiser une carte de fichier, une note ou un lien.
+
+Ouvrez **Fichiers** dans le panneau de droite pour rechercher des fichiers ou les parcourir dans **Dossier** ou **Vignettes**. Glissez un fichier du projet sur le canevas pour y ajouter une référence. Un fichier externe est copié dans le dossier associé. Chaque fichier a une seule carte. Un nouvel ajout sélectionne et affiche la carte existante. Les cartes d’images affichent une vignette si elle est disponible. Double-cliquez sur une carte de fichier, ou placez-y le focus et appuyez sur `Espace`, pour ouvrir le fichier dans son application. Le menu du fichier permet de le renommer, de le déplacer ou de rétablir une référence manquante.
+
+Faites glisser une carte pour la déplacer ou tracez un cadre dans une zone vide pour en sélectionner plusieurs. Pour déplacer le canevas, faites glisser la souris en maintenant `Espace` ou le bouton du milieu. Utilisez les commandes de zoom ou faites défiler en maintenant `Cmd` ou `Ctrl`. Créez une carte pour écrire une note en texte brut et choisir sa couleur, ou ajoutez une URL. Sélectionnez une note ou une image et faites glisser un coin pour la redimensionner. Pour relier deux cartes, survolez le bord d’une carte et faites glisser le point qui apparaît jusqu’à l’autre carte. Faites un clic droit sur une liaison pour modifier son libellé. Appuyez sur `Suppr` pour retirer les cartes ou les liens sélectionnés. Pour une seule carte de fichier, la confirmation propose aussi de supprimer le fichier du disque. Par défaut, seule la carte est retirée. Utilisez **Annuler** et **Rétablir** dans la barre d’outils, ou appuyez sur `Cmd` / `Ctrl` + `Z` et `Cmd` / `Ctrl` + `Shift` + `Z` lorsque le canevas a le focus. Vous pouvez restaurer un fichier supprimé pendant la session en cours si son emplacement d’origine est libre. Sélectionnez une carte pour mettre en évidence ses liens directs. Les repères aident à aligner les cartes et le canevas défile près des bords pendant le glisser. **Centrer la sélection** permet de zoomer sur les cartes sélectionnées. Le menu **Ajouter** permet de choisir un fichier, de créer une note ou d’ajouter un lien web. Sélectionnez une ou plusieurs cartes et choisissez une **Couleur** dans la barre d’outils. Les connexions reprennent les couleurs des cartes.
+
+Double-cliquez sur un dossier pour afficher ses éléments à droite par groupes de dix. Développez les sous-dossiers ou localisez les cartes existantes. Faites un clic droit sur une carte et choisissez **Afficher uniquement cette branche** pour afficher les cartes qui y sont reliées. Vous pouvez modifier la branche et y ajouter des cartes. Choisissez **Revenir à toutes les cartes** pour retrouver la vue précédente.
+
+Faites glisser un élément sur un espace vide pour l’épingler. Maintenez `Shift` en le déposant pour conserver le lien et épingler aussi son parent temporaire. Les nouvelles cartes liées suivent leur parent jusqu’à leur déplacement manuel. Rétablissez la position automatique via le menu contextuel ou déplacez la branche avec `Shift`. Utilisez `Entrée` pour ouvrir ou modifier et `L` pour relier. Cet appareil mémorise les dossiers ouverts, les quantités affichées et la vue par projet. Un clic droit sur un espace vide permet de tout replier.
+
+Saisissez un message et envoyez une version pour enregistrer ensemble le dossier associé et son canevas. Sur un autre ordinateur, choisissez **Synchroniser la dernière** pour récupérer la dernière version envoyée. Les fichiers locaux non envoyés ne sont pas synchronisés.
+
+L’historique du fichier permet d’ouvrir une seule révision. Dans l’onglet **Versions** à droite, choisissez une version du projet pour ouvrir son canevas et ses liaisons. Double-cliquez sur un fichier pour ouvrir une copie de cette version. Vous pouvez aussi ouvrir une copie du projet entier. Les copies d’aperçu des anciennes versions sont temporaires et supprimées automatiquement après 30 jours. Revenez au canevas actuel pour ouvrir les fichiers de travail. Si la synchronisation signale un conflit, comparez les fichiers locaux à la copie de cette version avant de réessayer.
 
 ## Saisie vocale
 

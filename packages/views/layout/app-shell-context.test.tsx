@@ -165,6 +165,26 @@ describe("AppShellProvider", () => {
     expect(sidebarState).toBe("collapsed");
   });
 
+  it("starts the desktop project panel collapsed without changing the work sidebar", () => {
+    const layout = () => (
+      <SidebarProvider>
+        <AppShellProvider defaultCollapsedPanel="projectFiles"><NavReader /></AppShellProvider>
+      </SidebarProvider>
+    );
+    navigation.pathname = "/acme/project-files/project-1";
+    const { rerender } = render(layout());
+    expect(shell?.panelOpen).toBe(false);
+    expect(sidebarState).toBe("expanded");
+    act(() => shell!.toggleNav());
+    expect(shell?.panelOpen).toBe(true);
+    navigation.pathname = "/acme/issues";
+    rerender(layout());
+    expect(shell?.panelOpen).toBe(true);
+    navigation.pathname = "/acme/project-files/project-1";
+    rerender(layout());
+    expect(shell?.panelOpen).toBe(false);
+  });
+
   it("sends each rail space back to the last page visited in it", () => {
     const { rerender } = renderShell();
     const visit = (pathname: string, search = "") => {

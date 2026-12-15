@@ -345,7 +345,9 @@ docker compose -f docker-compose.selfhost.yml down
 ```
 
 <Callout type="warning">
-`docker compose down` keeps `pgdata` and `backend_uploads`. Adding `-v` deletes these volumes, including the database; do not run `docker compose down -v` unless you intend to wipe the instance.
+`docker compose down` keeps `pgdata`, `backend_uploads`, and `backend_project_repositories`. Adding `-v` deletes these volumes, including the database; do not run `docker compose down -v` unless you intend to wipe the instance.
+
+Back up `backend_project_repositories` together with the database. It holds submitted file versions. If you set `PROJECT_REPOSITORIES_DIR`, persist that directory and share it across backend instances.
 </Callout>
 
 ## Upgrade
@@ -454,6 +456,8 @@ The version you end up running is resolved by `docker compose pull`, which asks 
 <Accordion title="Upgrading on Kubernetes" id="kubernetes">
 
 Helm has its own upgrade path: set `images.backend.tag` / `images.frontend.tag` to the release you want in your values file, then `helm upgrade`. Changing the tag changes the pod spec, so Kubernetes pulls the new image and rolls the Deployments — this is the reliable route.
+
+The Helm chart provisions a separate `backend.projectRepositories.persistence` PVC for submitted project versions, enabled by default. Back it up with PostgreSQL. For multiple backend replicas, use a compatible `ReadWriteMany` storage class so they share the repository data.
 
 `kubectl -n multica rollout restart` is **not** an upgrade on its own. The chart ships `pullPolicy: IfNotPresent` (`deploy/helm/multica/values.yaml`), so a node that already has that tag cached reuses the old image and the restart silently changes nothing — the same class of trap as a pinned `MULTICA_IMAGE_TAG`. If you want to track a floating tag that way, set `images.backend.pullPolicy` / `images.frontend.pullPolicy` to `Always` first. See the [Self-hosting guide](https://github.com/multica-ai/multica/blob/main/SELF_HOSTING.md#kubernetes-deployment-alternative).
 

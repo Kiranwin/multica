@@ -63,6 +63,7 @@ services:
       - "127.0.0.1:${BACKEND_PORT:-${API_PORT:-${SERVER_PORT:-${PORT:-8080}}}}:8080"
     volumes:
       - backend_uploads:/app/data/uploads
+      - backend_project_repositories:/app/data/project-repositories
     environment:
       DATABASE_URL: postgres://${POSTGRES_USER:-multica}:${POSTGRES_PASSWORD:-multica}@postgres:5432/${POSTGRES_DB:-multica}?sslmode=disable
       DATABASE_MAX_CONNS: ${DATABASE_MAX_CONNS:-}
@@ -318,3 +319,4 @@ services:
 volumes:
   pgdata:
   backend_uploads:
+  backend_project_repositories:

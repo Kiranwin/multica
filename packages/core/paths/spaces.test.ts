@@ -15,6 +15,9 @@ describe("spaceForPath", () => {
   });
 
   it.each([
+    [ws.workbench(), "workbench"],
+    [ws.projectFiles(), "projectFiles"],
+    [ws.projectFiles("p-1"), "projectFiles"],
     [ws.inbox(), "work"],
     [ws.myIssues(), "work"],
     [ws.issues(), "work"],

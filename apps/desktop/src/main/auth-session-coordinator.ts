@@ -38,9 +38,13 @@ export class AuthSessionCoordinator<T> {
     this.issueUserIds.delete(window);
   }
 
-  hasActiveMainSession(window: T): boolean {
+  activeMainUserId(window: T): string | null {
     const userId = this.mainUserIds.get(window);
-    return typeof userId === "string" && userId === this.accountUserId;
+    return typeof userId === "string" && userId === this.accountUserId ? userId : null;
+  }
+
+  hasActiveMainSession(window: T): boolean {
+    return this.activeMainUserId(window) !== null;
   }
 
   isCurrentIssueSession(window: T): boolean {

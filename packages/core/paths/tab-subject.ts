@@ -84,6 +84,8 @@ export function parseTabSubject(url: string): TabSubject {
   const id = segments[2] ?? "";
 
   switch (segment) {
+    case "workbench":
+      return { kind: "page", page: "workbench" };
     case "issues":
       return id ? { kind: "issue", id } : { kind: "page", page: "issues" };
     case "my-issues":

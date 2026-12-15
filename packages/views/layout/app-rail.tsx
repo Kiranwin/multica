@@ -54,6 +54,7 @@ import { useAppForeground } from "../common/use-app-foreground";
 import { useRowMenu } from "../common/point-menu";
 import { useT } from "../i18n";
 import { AppLink, useIntentNavigate, useNavigation } from "../navigation";
+import { isDesktopShell } from "../platform/local-directory";
 import { AccountMenu } from "./account-menu";
 import { useAppShell } from "./app-shell-context";
 import { NewIssueButton, SearchButton } from "./global-actions";
@@ -223,7 +224,7 @@ function RailSpaceLink({
   active,
   badge,
 }: {
-  space: RailSpaceId;
+  space: RailSpaceId | "workbench" | "projectFiles";
   href: string;
   icon: IconComponent;
   label: string;
@@ -231,7 +232,7 @@ function RailSpaceLink({
   active: boolean;
   badge?: RailBadge;
 }) {
-  const peekHandlers = usePeekHandlers(space, true);
+  const peekHandlers = usePeekHandlers(space, space !== "workbench");
   // Desktop only: in a browser the link keeps the browser's own link menu.
   const { openInNewTab } = useNavigation();
   const rowMenu = useRowMenu();
@@ -287,7 +288,7 @@ function RailSpaceMenu({
   title,
   state,
 }: {
-  space: RailSpaceId;
+  space: RailSpaceId | "workbench" | "projectFiles";
   href: string;
   title: string;
   state: ReturnType<typeof useRowMenu>;
@@ -317,10 +318,12 @@ function RailSpaceMenu({
           <ExternalLink />
           {tCommon(($) => $.navigation.open_in_new_tab)}
         </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => void copyLink()}>
-          <Link2 />
-          {t(($) => $.rail.copy_link)}
-        </DropdownMenuItem>
+        {space !== "workbench" && space !== "projectFiles" && (
+          <DropdownMenuItem onClick={() => void copyLink()}>
+            <Link2 />
+            {t(($) => $.rail.copy_link)}
+          </DropdownMenuItem>
+        )}
         {space === "work" && inboxUnread > 0 && (
           <>
             <DropdownMenuSeparator />
@@ -351,11 +354,15 @@ function RailSpaceMenu({
             </DropdownMenuItem>
           </>
         )}
-        <DropdownMenuSeparator />
-        <DropdownMenuItem disabled={!customOrder} onClick={() => setOrder(RAIL_SPACES)}>
-          <RotateCcw />
-          {t(($) => $.rail.reset_order)}
-        </DropdownMenuItem>
+        {space !== "workbench" && space !== "projectFiles" && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem disabled={!customOrder} onClick={() => setOrder(RAIL_SPACES)}>
+              <RotateCcw />
+              {t(($) => $.rail.reset_order)}
+            </DropdownMenuItem>
+          </>
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   );
@@ -397,8 +404,11 @@ export function AppRail({
   const p = useWorkspacePaths();
   const shell = useAppShell();
   const wsId = useCurrentWorkspace()?.id;
-  // A guest (MUL-9420) has only the Work space and cannot create issues.
+  // Guests may use Workbench and their shared work, but cannot create issues
+  // or navigate to the other spaces (MUL-9420).
   const guest = useIsGuest(wsId);
+  const showWorkbench = Boolean(wsId) && isDesktopShell();
+  const workbenchLabel = t(($) => $.nav.workbench);
   const badges = useRailBadges(guest);
   const space = shell?.space ?? null;
   const workHref = useInboxReturnHref(shell?.spaceHref("work", p.issues()) ?? p.issues(), wsId);
@@ -474,6 +484,35 @@ export function AppRail({
         {!guest && <NewIssueButton className={RAIL_ICON_BUTTON_CLASS} tooltipSide="right" />}
         <SearchButton className={RAIL_ICON_BUTTON_CLASS} tooltipSide="right" />
       </div>
+      {showWorkbench && (
+        <RailSpaceLink
+          space="workbench"
+          href={p.workbench()}
+          icon={routeIconForPath(p.workbench())}
+          label={workbenchLabel}
+          fullLabel={workbenchLabel}
+          active={space === "workbench"}
+        />
+      )}
+      {showWorkbench && (
+        <RailSpaceLink
+          space="projectFiles"
+          href={shell?.spaceHref("projectFiles", p.projectFiles()) ?? p.projectFiles()}
+          icon={routeIconForPath(p.projectFiles())}
+          label={t(($) => $.nav.projects)}
+          fullLabel={t(($) => $.nav.projects)}
+          active={space === "projectFiles"}
+        />
+      )}
+      {showWorkbench && guest && (
+        <RailSpaceLink
+          space="work"
+          {...items.work}
+          href={p.myIssues()}
+          active={space === "work"}
+          badge={badges.work}
+        />
+      )}
       {!guest && (
         <DndContext
           sensors={sensors}

@@ -7,6 +7,8 @@
  */
 
 export type AppSpaceId =
+  | "workbench"
+  | "projectFiles"
   | "work"
   | "docs"
   | "team"
@@ -14,8 +16,8 @@ export type AppSpaceId =
   | "autopilots"
   | "settings";
 
-/** Settings lives in the rail footer rather than the space list. */
-export type RailSpaceId = Exclude<AppSpaceId, "settings">;
+/** Reorderable rail spaces shared by web and desktop. */
+export type RailSpaceId = Exclude<AppSpaceId, "settings" | "workbench" | "projectFiles">;
 
 /** Spaces in rail order. */
 export const RAIL_SPACES: readonly RailSpaceId[] = [
@@ -27,6 +29,8 @@ export const RAIL_SPACES: readonly RailSpaceId[] = [
 ];
 
 const SPACE_BY_SEGMENT: Record<string, AppSpaceId> = {
+  workbench: "workbench",
+  "project-files": "projectFiles",
   // The full notification list; its sidebar section heads the Work panel.
   inbox: "work",
   "my-issues": "work",

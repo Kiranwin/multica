@@ -527,7 +527,7 @@ describe("SearchCommand", () => {
       for (const [key, page] of Object.entries(WORKSPACE_PAGES)) {
         await user.clear(input());
         await user.type(input(), enLayout.nav[page.navKey]);
-        await waitFor(() => expect(renderedValues()).toContain(`page:${key}`));
+        await waitFor(() => expect(renderedValues().includes(`page:${key}`)).toBe(key !== "workbench" && key !== "projectFiles"));
       }
     });
 

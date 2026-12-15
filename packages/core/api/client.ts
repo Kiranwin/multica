@@ -654,6 +654,7 @@ import {
   PluginSurfaceLaunchSchema,
   PluginInvocationListSchema,
   PluginMCPToolListSchema,
+  ListProjectVersionsResponseSchema,
   PluginInstallationSchema,
   PluginPreviewSchema,
   WorkspaceMcpServerListSchema,
@@ -5262,6 +5263,14 @@ export class ApiClient {
   async getAttachmentOriginalBlob(id: string, signal?: AbortSignal): Promise<Blob> {
     const res = await this.fetchRaw(`/api/attachments/${id}/original`, { signal });
     return res.blob();
+  }
+
+  async listProjectVersions(projectId: string, entryId?: string): Promise<{ versions: import("./schemas").ProjectVersion[] }> {
+    const query = entryId ? `?${new URLSearchParams({ entry: entryId })}` : "";
+    const raw = await this.fetch<unknown>(`/api/projects/${projectId}/versions${query}`);
+    return parseWithFallback(raw, ListProjectVersionsResponseSchema, { versions: [] }, {
+      endpoint: "GET /api/projects/:id/versions",
+    });
   }
 
   // Projects

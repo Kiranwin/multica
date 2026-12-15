@@ -114,6 +114,15 @@ backend:
       # backend replicas without S3.
       accessModes:
         - ReadWriteOnce
+  projectRepositories:
+    persistence:
+      # Submitted project snapshots remain on the backend filesystem even when
+      # attachment storage uses S3, so keep this volume enabled by default.
+      enabled: true
+      size: 20Gi
+      storageClass: ""
+      accessModes:
+        - ReadWriteOnce
   # Container securityContext. The backend needs no Linux capabilities and
   # never escalates privileges. It also marks itself non-dumpable at startup
   # (set MULTICA_ALLOW_PROCESS_DUMP=true to debug with a core dump).

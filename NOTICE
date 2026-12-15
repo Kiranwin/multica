@@ -12,3 +12,12 @@ attribution for non-interface use. See the LICENSE file for the full text.
 
 This NOTICE file is provided for attribution purposes only and does not
 modify the Multica License.
+
+The file type icons are from Salesforce Lightning Design System 2.9.4,
+copyright Salesforce.com, Inc.
+https://www.npmjs.com/package/@salesforce-ux/design-system/v/2.9.4
+They are licensed under Creative Commons Attribution-NoDerivatives 4.0
+International (https://creativecommons.org/licenses/by-nd/4.0/).
+The bundled file icons include SVGs normalized to a square viewBox.
+The CAD and Markdown icons are separate additions.
+See https://github.com/salesforce-ux/licenses/blob/master/LICENSE-icons-images.txt

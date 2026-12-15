@@ -7,6 +7,7 @@ import {
   type PointerEventHandler,
 } from "react";
 import { ArrowLeft, ArrowRight } from "@multica/ui/icons";
+import { cn } from "@multica/ui/lib/utils";
 import { SidebarTrigger } from "@multica/ui/components/ui/sidebar";
 import {
   DropdownMenu,
@@ -359,7 +360,10 @@ export function WindowToolbar() {
           </TooltipContent>
         </Tooltip>
         <SidebarTrigger
-          className="size-7 text-faint-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+          className={cn(
+            "size-7 text-faint-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+            shell?.space === "workbench" && "md:hidden",
+          )}
           shortcut={<ActionShortcutKeycaps action="toggleSidebar" />}
           onClick={
             shell

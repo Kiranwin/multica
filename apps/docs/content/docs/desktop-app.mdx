@@ -46,6 +46,8 @@ The CLI bundled with Desktop only serves the app's managed runtime. If you also 
 
 ## Desktop tabs
 
+New tabs open **Workbench**. You can return to it from the **Workbench** icon in the main sidebar. It shows your open and overdue issues, visible projects in progress, and deadlines for the selected day. Quick notes save on this device for the current account and workspace.
+
 Desktop saves tabs per workspace. For example, if you open three issues in workspace A and switch to workspace B, you see B's own tabs; switch back to A and the three earlier tabs are still there.
 
 <DesktopTabsDemo />
@@ -55,6 +57,22 @@ A given resource opens only once in the current workspace. Tabs can be reordered
 Switching between Board, List, Table, Swimlane, and Gantt in a tab also keeps each view's latest scroll position, including the board's horizontal position and scrolling within its columns.
 
 Logging out clears every tab saved on the machine, so the next person to sign in never sees pages left behind by the previous account.
+
+## Project files
+
+Open **Projects** in the main sidebar to see the projects you can access in the current workspace, then select one to open its canvas. See [project resources](/project-resources) for how to link a local folder. The project list and file panel start closed. Use **Projects** in the header to switch projects and **Directory** on the canvas to open the file and version tabs. Use **Search whiteboard** to locate a file card, note, or link.
+
+Open **Files** in the right sidebar to search or browse the linked folder in **Directory** or **Thumbnails**. Drag project files onto the canvas to reference them. External files are copied into the linked folder. Each file has one card. Adding the file again selects and brings its existing card into view. Image cards show a thumbnail when available. Double-click a file card or focus it and press `Space` to open it in its associated app. Use the file menu to rename or move files and reconnect missing references.
+
+Drag cards to move them, or drag across empty space to select several cards. Hold `Space` while dragging or drag with the middle mouse button to pan. Use the zoom controls or hold `Cmd` or `Ctrl` while scrolling to zoom. Use **New card** to write a plain-text note and choose its color, or **Add URL** to add a web link. Notes start at the same size as folder cards and show their title on one line. Select a note and drag a corner to expand it and see its body. You can also resize image cards by dragging a corner. To connect two cards, hover over the edge of a card and drag the dot onto the other card. Right-click a connection to edit its label or choose **Line style** to switch between solid and dashed. Press `Delete` to remove selected cards or connections. For a single file card, the confirmation also lets you delete the file from disk. It defaults to removing just the card. Use **Undo** and **Redo** in the toolbar, or press `Cmd` / `Ctrl` + `Z` and `Cmd` / `Ctrl` + `Shift` + `Z` while the canvas has focus. Undo can recover a deleted file during the current whiteboard session if its original path is available. Select a card to highlight its direct connections. As you drag, nearby cards provide alignment guides and the canvas pans near the edge. Use **Focus selection** to zoom in on selected cards. Use **Add** to choose a file, create a note, add a web link, or place a **Project title** card. Each whiteboard supports one title card, which follows the project name. Click the **+** next to an edge dot to add and connect a card on that side. Referencing a file or folder already on the whiteboard connects its existing card. File and image cards show the file’s modification time in the lower right. Notes display their last text edit time there after their first recorded edit. Select one or more cards and use **Color** in the toolbar to mark them. Connected lines pick up the card colors.
+
+Double-click a folder card to temporarily expand its contents to the right. The first ten items appear in one column, and **Show more** reveals ten more at a time. Expand nested folders the same way. Collapse the folder to hide its temporary entries. If an item already has a card on the whiteboard, use its locator to jump to that card. Right-click a card and choose **Show only this branch** to focus on its connected cards. You can edit the branch and add cards while it is open. Choose **Return to all cards** to restore the previous view.
+
+Drag an item onto empty space to pin it. Hold `Shift` when releasing to keep the connection and pin its temporary parent too. New cards created with **Attach a card** follow their parent until dragged independently. Restore automatic positioning from the context menu or `Shift`-drag to move a branch. Press `Enter` to open or edit a card and `L` to connect it. This device remembers expanded folders, item counts, pan and zoom per project. Right-click empty space to collapse all folders.
+
+Submit a version with a message to save the linked folder and canvas as one project version. On another computer, **Sync latest** downloads the most recently submitted version. Files edited on disk but not submitted stay local.
+
+Open version history from a file to retrieve just that revision. In the **Versions** tab on the right, choose a project version to open its canvas and connections. Double-click a file there to open a separate copy, or open a copy of the entire project to keep its folder structure. Historical preview copies are stored temporarily and automatically removed after 30 days. Return to the current canvas to open working files again. If sync reports conflicting paths, compare the local files with the submitted copy before retrying.
 
 ## Voice input
 

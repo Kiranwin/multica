@@ -345,7 +345,9 @@ docker compose -f docker-compose.selfhost.yml down
 ```
 
 <Callout type="warning">
-`docker compose down` mantém `pgdata` e `backend_uploads`. Adicionar `-v` exclui esses volumes, incluindo o banco de dados; não execute `docker compose down -v` a menos que pretenda apagar toda a instância.
+`docker compose down` mantém `pgdata`, `backend_uploads` e `backend_project_repositories`. Adicionar `-v` exclui esses volumes, incluindo o banco de dados; não execute `docker compose down -v` a menos que pretenda apagar toda a instância.
+
+Faça backup do volume `backend_project_repositories`, que contém as versões enviadas, junto com o banco de dados. Se definir `PROJECT_REPOSITORIES_DIR`, mantenha esse diretório em armazenamento persistente e compartilhe-o entre as instâncias do backend.
 </Callout>
 
 ## Atualização
@@ -454,6 +456,8 @@ A versão que você acaba executando é resolvida pelo `docker compose pull`, qu
 <Accordion title="Atualizando no Kubernetes" id="kubernetes">
 
 O Helm tem seu próprio fluxo de atualização: defina `images.backend.tag` / `images.frontend.tag` para a release desejada no seu arquivo de values e execute `helm upgrade`. Alterar a tag modifica o pod spec, fazendo o Kubernetes baixar a nova imagem e atualizar os Deployments — esse é o caminho confiável.
+
+O chart Helm cria um PVC separado `backend.projectRepositories.persistence` para as versões de projeto enviadas, ativado por padrão. Faça backup junto com o PostgreSQL. Para várias réplicas do backend, use uma classe de armazenamento `ReadWriteMany` compatível para compartilhar os repositórios.
 
 `kubectl -n multica rollout restart` **não** é uma atualização por si só. O chart vem com `pullPolicy: IfNotPresent` (`deploy/helm/multica/values.yaml`), então um nó que já tem essa tag em cache reutiliza a imagem antiga e o restart não muda nada silenciosamente — o mesmo tipo de armadilha de uma `MULTICA_IMAGE_TAG` fixada. Se quiser acompanhar uma tag flutuante dessa forma, defina primeiro `images.backend.pullPolicy` / `images.frontend.pullPolicy` como `Always`. Consulte o [Guia de auto-hospedagem](https://github.com/multica-ai/multica/blob/main/SELF_HOSTING.md#kubernetes-deployment-alternative).
 

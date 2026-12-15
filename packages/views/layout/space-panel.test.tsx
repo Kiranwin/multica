@@ -71,6 +71,23 @@ describe("SpacePanel", () => {
     expect(panel()).toBeNull();
   });
 
+  it("opens Workbench without a panel and leaves the Work panel available to preview", () => {
+    vi.useFakeTimers();
+    try {
+      navigation.pathname = "/acme/workbench";
+      renderPanel();
+      expect(panel()).toBeNull();
+      expect(screen.queryByTestId("work-panel")).toBeNull();
+      expect(shell?.navCollapsed).toBe(true);
+
+      act(() => shell!.requestPeek("work"));
+      act(() => vi.advanceTimersByTime(200));
+      expect(screen.getByTestId("work-panel")).toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   // The full Inbox belongs to Work: its list column sits beside the Work panel.
   it("keeps the Work panel beside the Inbox page", () => {
     navigation.pathname = "/acme/inbox";

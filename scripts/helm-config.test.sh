@@ -28,6 +28,18 @@ reject_rendered_value() {
 
 helm lint "$CHART_DIR"
 
+backend_storage="$(helm template multica "$CHART_DIR" --show-only templates/backend.yaml)"
+require_rendered_value "$backend_storage" 'name: multica-backend-project-repositories'
+require_rendered_value "$backend_storage" 'mountPath: /app/data/project-repositories'
+require_rendered_value "$backend_storage" 'claimName: multica-backend-project-repositories'
+backend_storage_disabled="$(
+  helm template multica "$CHART_DIR" \
+    --show-only templates/backend.yaml \
+    --set backend.uploads.persistence.enabled=false \
+    --set backend.projectRepositories.persistence.enabled=false
+)"
+reject_rendered_value "$backend_storage_disabled" 'project-repositories'
+
 default_config="$(
   helm template multica "$CHART_DIR" \
     --show-only templates/configmap.yaml

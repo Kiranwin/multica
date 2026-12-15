@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"crypto/sha1"
 	"encoding/json"
 	"fmt"
 	"net/http"
@@ -18,6 +19,7 @@ import (
 	"github.com/multica-ai/multica/server/internal/analytics"
 	"github.com/multica-ai/multica/server/internal/events"
 	"github.com/multica-ai/multica/server/internal/projectaccess"
+	"github.com/multica-ai/multica/server/internal/projectrepo"
 	"github.com/multica-ai/multica/server/internal/realtime"
 	"github.com/multica-ai/multica/server/internal/service"
 	dbfx "github.com/multica-ai/multica/server/internal/testutil"
@@ -38,6 +40,9 @@ type privateRouteResolver func(f *privateRouteFixture, caller string) string
 // caller's own, like a notification. Every route declaring one of these is
 // probed by TestEveryRouteByProjectObjectIDHidesPrivateProjects.
 var projectScopedRouteParams = map[string]privateRouteResolver{
+	"versions/{commit}":                func(f *privateRouteFixture, _ string) string { return f.projectVersion() },
+	"objects/{object}":                 func(f *privateRouteFixture, _ string) string { return probeObject() },
+	"files/{entry}":                    func(f *privateRouteFixture, _ string) string { f.projectVersion(); return f.ids["canvas"] },
 	"projects/{id}":                    func(f *privateRouteFixture, _ string) string { return f.projectID },
 	"resources/{resourceId}":           func(f *privateRouteFixture, _ string) string { return f.projectResource() },
 	"issue-views/{id}":                 func(f *privateRouteFixture, _ string) string { return f.projectView() },
@@ -209,6 +214,28 @@ func (f *privateRouteFixture) once(key string, create func() string) string {
 	id := create()
 	f.ids[key] = id
 	return id
+}
+
+func probeObject() string { return fmt.Sprintf("%x", sha1.Sum([]byte("blob 2\x00{}"))) }
+func (f *privateRouteFixture) projectVersion() string {
+	return f.once("version", func() string {
+		store, err := projectrepo.New(os.Getenv("PROJECT_REPOSITORIES_DIR"))
+		if err != nil {
+			f.t.Fatal(err)
+		}
+		ctx := f.t.Context()
+		ws := f.fx.WorkspaceID
+		if err := store.Put(ctx, ws, f.projectID, probeObject(), 2, strings.NewReader("{}")); err != nil {
+			f.t.Fatal(err)
+		}
+		f.ids["canvas"] = uuid.NewString()
+		manifest := projectrepo.Manifest{Entries: []projectrepo.Entry{{ID: uuid.NewString(), Path: "pairoar", Directory: true}, {ID: uuid.NewString(), Path: "pairoar/canvas", Directory: true}, {ID: f.ids["canvas"], Path: projectrepo.CanvasPath, Object: probeObject(), Size: 2}}}
+		version, err := store.Commit(ctx, ws, f.projectID, projectrepo.Submission{Manifest: manifest, Message: "Probe", Operation: probeObject()})
+		if err != nil {
+			f.t.Fatal(err)
+		}
+		return version
+	})
 }
 
 func (f *privateRouteFixture) issue() string {
@@ -502,6 +529,7 @@ func TestEveryRouteByProjectObjectIDHidesPrivateProjects(t *testing.T) {
 	t.Setenv("LOCAL_UPLOAD_BASE_URL", "")
 	shared.uploadDir = t.TempDir()
 	t.Setenv("LOCAL_UPLOAD_DIR", shared.uploadDir)
+	t.Setenv("PROJECT_REPOSITORIES_DIR", t.TempDir())
 	router, _ := NewRouterWithOptions(testPool, realtime.NewHub(), events.New(), analytics.NoopClient{}, nil, RouterOptions{})
 	call := func(token, method, path, body string) routeAnswer {
 		var req *http.Request

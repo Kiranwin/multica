@@ -344,7 +344,9 @@ docker compose -f docker-compose.selfhost.yml down
 ```
 
 <Callout type="warning">
-`docker compose down` 会保留 `pgdata` 和 `backend_uploads`。加上 `-v` 会删除这些数据卷，包括数据库；除非确定要清空实例，否则不要运行 `docker compose down -v`。
+`docker compose down` 会保留 `pgdata`、`backend_uploads` 和 `backend_project_repositories`。加上 `-v` 会删除这些数据卷，包括数据库；除非确定要清空实例，否则不要运行 `docker compose down -v`。
+
+请将 `backend_project_repositories` 数据卷与数据库一起备份，该卷保存已提交的项目版本。自定义 `PROJECT_REPOSITORIES_DIR` 时，应将该目录持久化，并让所有后端实例共享。
 </Callout>
 
 ## 升级
@@ -453,6 +455,8 @@ curl -s localhost:8080/readyz
 <Accordion title="在 Kubernetes 上升级" id="kubernetes">
 
 Helm 有自己的升级路径：在 values 文件里把 `images.backend.tag` / `images.frontend.tag` 设成你要的版本，然后 `helm upgrade`。改 tag 就改了 pod spec，Kubernetes 会拉新镜像并滚动更新，这是可靠的做法。
+
+Helm chart 会为已提交的项目版本单独创建 `backend.projectRepositories.persistence` PVC，默认启用。请与 PostgreSQL 一起备份。运行多个后端副本时，选择兼容的 `ReadWriteMany` 存储类，让各副本共享仓库数据。
 
 `kubectl -n multica rollout restart` 本身**不是**升级。chart 默认 `pullPolicy: IfNotPresent`（`deploy/helm/multica/values.yaml`），节点上已经缓存过这个 tag 的话，restart 只会用回旧镜像，什么都没变，和钉死 `MULTICA_IMAGE_TAG` 是同一类坑。真要靠浮动 tag 走这条路，得先把 `images.backend.pullPolicy` / `images.frontend.pullPolicy` 设成 `Always`。详见仓库的 [Self-hosting guide](https://github.com/multica-ai/multica/blob/main/SELF_HOSTING.md#kubernetes-deployment-alternative)。
 

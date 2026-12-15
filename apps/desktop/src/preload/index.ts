@@ -1,6 +1,7 @@
-import { contextBridge, ipcRenderer } from "electron";
+import { contextBridge, ipcRenderer, webUtils } from "electron";
 import { electronAPI } from "@electron-toolkit/preload";
 import type { RuntimeConfigResult } from "../shared/runtime-config";
+import { PROJECT_CANVAS_IPC, PROJECT_FILES_IPC, type ProjectCanvasAPI, type ProjectFilesAPI } from "../shared/project-files";
 import type { FreezeBreadcrumb } from "../shared/freeze-breadcrumb";
 import type {
   ManualUpdateCheckResult,
@@ -363,6 +364,30 @@ const desktopAPI = {
   /** Validate that a path is an existing readable+writable directory. */
   validateLocalDirectory: (path: string) =>
     ipcRenderer.invoke("local-directory:validate", path),
+  projectFiles: {
+    get: (projectId) => ipcRenderer.invoke(PROJECT_FILES_IPC.get, projectId),
+    choose: (projectId, defaultPath) => ipcRenderer.invoke(PROJECT_FILES_IPC.choose, projectId, defaultPath),
+    scan: (projectId) => ipcRenderer.invoke(PROJECT_FILES_IPC.scan, projectId),
+    preview: (projectId, entryId, thumbnail) => ipcRenderer.invoke(PROJECT_FILES_IPC.preview, projectId, entryId, thumbnail),
+    forget: (projectId) => ipcRenderer.invoke(PROJECT_FILES_IPC.forget, projectId),
+  } satisfies ProjectFilesAPI,
+  projectCanvas: {
+    get: (...args) => ipcRenderer.invoke(PROJECT_CANVAS_IPC.get, ...args),
+    close: (...args) => ipcRenderer.invoke(PROJECT_CANVAS_IPC.close, ...args),
+    mutate: (...args) => ipcRenderer.invoke(PROJECT_CANVAS_IPC.mutate, ...args),
+    move: (...args) => ipcRenderer.invoke(PROJECT_CANVAS_IPC.move, ...args),
+    relink: (...args) => ipcRenderer.invoke(PROJECT_CANVAS_IPC.relink, ...args),
+    drop: (id, sessionId, files, position, behavior) => ipcRenderer.invoke(PROJECT_CANVAS_IPC.drop, id, sessionId, files.map((file) => webUtils.getPathForFile(file)), position, behavior),
+    changes: (...args) => ipcRenderer.invoke(PROJECT_CANVAS_IPC.changes, ...args),
+    submit: (...args) => ipcRenderer.invoke(PROJECT_CANVAS_IPC.submit, ...args),
+    sync: (...args) => ipcRenderer.invoke(PROJECT_CANVAS_IPC.sync, ...args),
+    open: (...args) => ipcRenderer.invoke(PROJECT_CANVAS_IPC.open, ...args),
+    history: (...args) => ipcRenderer.invoke(PROJECT_CANVAS_IPC.history, ...args),
+    openReference: (...args) => ipcRenderer.invoke(PROJECT_CANVAS_IPC.openReference, ...args),
+    relinkReference: (...args) => ipcRenderer.invoke(PROJECT_CANVAS_IPC.relinkReference, ...args),
+    copyReference: (...args) => ipcRenderer.invoke(PROJECT_CANVAS_IPC.copyReference, ...args),
+    externalReferences: (...args) => ipcRenderer.invoke(PROJECT_CANVAS_IPC.externalReferences, ...args),
+  } satisfies ProjectCanvasAPI,
   /** Read every theme in the themes folder, and start watching it. */
   readThemeFolder: (): Promise<ThemeFolderSnapshot> =>
     ipcRenderer.invoke(THEME_FOLDER_READ_CHANNEL),

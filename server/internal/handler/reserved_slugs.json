@@ -281,11 +281,13 @@
       "slugs": [
         "issues",
         "projects",
+        "project-files",
         "autopilots",
         "agents",
         "squads",
         "inbox",
         "my-issues",
+        "workbench",
         "views",
         "usage",
         "runtimes",

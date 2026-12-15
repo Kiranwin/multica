@@ -345,7 +345,9 @@ docker compose -f docker-compose.selfhost.yml down
 ```
 
 <Callout type="warning">
-`docker compose down` conserve `pgdata` et `backend_uploads`. Ajouter `-v` supprime ces volumes, base de données comprise ; n'exécutez pas `docker compose down -v`, sauf si vous avez l'intention d'effacer l'instance.
+`docker compose down` conserve `pgdata`, `backend_uploads` et `backend_project_repositories`. Ajouter `-v` supprime ces volumes, base de données comprise ; n'exécutez pas `docker compose down -v`, sauf si vous avez l'intention d'effacer l'instance.
+
+Sauvegardez le volume `backend_project_repositories`, qui contient les versions soumises, avec la base de données. Si vous définissez `PROJECT_REPOSITORIES_DIR`, rendez ce répertoire persistant et partagez-le entre les instances du serveur.
 </Callout>
 
 ## Mise à niveau
@@ -454,6 +456,8 @@ La version que vous exécutez au final est déterminée par `docker compose pull
 <Accordion title="Mettre à niveau sur Kubernetes" id="kubernetes">
 
 Helm a son propre chemin de mise à niveau : définissez `images.backend.tag` / `images.frontend.tag` sur la version souhaitée dans votre fichier de valeurs, puis lancez `helm upgrade`. Changer le tag modifie la spécification du pod : Kubernetes télécharge donc la nouvelle image et redéploie progressivement les Deployments. C'est la méthode fiable.
+
+Le chart Helm provisionne un PVC distinct `backend.projectRepositories.persistence` pour les versions de projet envoyées. Il est activé par défaut. Sauvegardez-le avec PostgreSQL. Avec plusieurs réplicas backend, utilisez une classe de stockage `ReadWriteMany` compatible afin qu’ils partagent les dépôts.
 
 `kubectl -n multica rollout restart` n'est **pas** une mise à niveau en soi. Le chart est livré avec `pullPolicy: IfNotPresent` (`deploy/helm/multica/values.yaml`) : un nœud qui a déjà ce tag en cache réutilise donc l'ancienne image, et le redémarrage ne change silencieusement rien, le même type de piège qu'un `MULTICA_IMAGE_TAG` figé. Si vous voulez suivre un tag flottant de cette manière, définissez d'abord `images.backend.pullPolicy` / `images.frontend.pullPolicy` sur `Always`. Consultez le [guide d'auto-hébergement](https://github.com/multica-ai/multica/blob/main/SELF_HOSTING.md#kubernetes-deployment-alternative).
 

@@ -21,7 +21,7 @@ describe("same-route scroll restoration", () => {
   beforeEach(() => {
     __resetTabCoordinatorForTests();
     useTabStore.getState().reset();
-    useTabStore.getState().switchWorkspace("acme");
+    useTabStore.getState().switchWorkspace("acme", "/acme/issues");
     initTabCoordinator();
   });
 

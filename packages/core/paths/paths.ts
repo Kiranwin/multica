@@ -61,6 +61,7 @@ function workspaceScoped(slug: string) {
   const ws = `/${encode(slug)}`;
   return {
     root: () => `${ws}/issues`,
+    workbench: () => `${ws}/workbench`,
     usage: () => `${ws}/usage`,
     issues: () => `${ws}/issues`,
     issueDetail: (ref: IssueRouteRef) => `${ws}/issues/${encode(ref)}`,
@@ -70,6 +71,7 @@ function workspaceScoped(slug: string) {
     issueDeliverable: (ref: IssueRouteRef, filename: string) =>
       `${ws}/issues/${encode(ref)}/deliverables/${encode(filename)}`,
     projects: () => `${ws}/projects`,
+    projectFiles: (id?: string) => `${ws}/project-files${id ? `/${encode(id)}` : ""}`,
     projectDetail: (id: string) => `${ws}/projects/${encode(id)}`,
     autopilots: () => `${ws}/autopilots`,
     autopilotDetail: (id: string) => `${ws}/autopilots/${encode(id)}`,

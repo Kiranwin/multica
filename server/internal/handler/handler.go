@@ -10,6 +10,7 @@ import (
 	"math"
 	"net/http"
 	"net/netip"
+	"os"
 	"strconv"
 	"strings"
 	"time"
@@ -43,6 +44,7 @@ import (
 	obsmetrics "github.com/multica-ai/multica/server/internal/metrics"
 	"github.com/multica-ai/multica/server/internal/middleware"
 	"github.com/multica-ai/multica/server/internal/projectaccess"
+	"github.com/multica-ai/multica/server/internal/projectrepo"
 	"github.com/multica-ai/multica/server/internal/realtime"
 	"github.com/multica-ai/multica/server/internal/seatcapacity"
 	"github.com/multica-ai/multica/server/internal/service"
@@ -272,12 +274,13 @@ type Handler struct {
 	// catalog reads a request performs, which is the only property that
 	// distinguishes the current one-read derivation from the N+1 it replaced.
 	// (MUL-6243)
-	IssueStatusCatalog issuestatus.Querier
-	LivenessStore      LivenessStore
-	HeartbeatScheduler HeartbeatScheduler
-	Storage            storage.Storage
-	CFSigner           *auth.CloudFrontSigner
-	Analytics          analytics.Client
+	IssueStatusCatalog  issuestatus.Querier
+	LivenessStore       LivenessStore
+	HeartbeatScheduler  HeartbeatScheduler
+	Storage             storage.Storage
+	ProjectRepositories *projectrepo.Store
+	CFSigner            *auth.CloudFrontSigner
+	Analytics           analytics.Client
 	// DaemonPendingWork pushes "heartbeat now" hints for queued
 	// heartbeat-carried requests (MUL-5444). Optional: when nil,
 	// requestDaemonPendingWork falls back to the local DaemonHub, which is the
@@ -558,6 +561,10 @@ func New(queries *db.Queries, txStarter txStarter, hub *realtime.Hub, bus *event
 	// backs auto-titling. A deployment with no MULTICA_LLM_* configuration gets
 	// a disabled client, which turns the feature off rather than failing.
 	taskSvc.QuickActions = llmClient
+	projectRepositories, projectRepoErr := projectrepo.New(strings.TrimSpace(os.Getenv("PROJECT_REPOSITORIES_DIR")))
+	if projectRepoErr != nil {
+		slog.Error("project version repositories disabled", "error", projectRepoErr)
+	}
 	h := &Handler{
 		Queries:                      queries,
 		ReadSelector:                 dbreader.NewPrimaryOnly(queries),
@@ -583,6 +590,7 @@ func New(queries *db.Queries, txStarter txStarter, hub *realtime.Hub, bus *event
 		LivenessStore:                NewNoopLivenessStore(),
 		HeartbeatScheduler:           NewPassthroughHeartbeatScheduler(queries),
 		Storage:                      store,
+		ProjectRepositories:          projectRepositories,
 		CFSigner:                     cfSigner,
 		Analytics:                    analyticsClient,
 		QoderRateLimiter:             NewMemoryWebhookRateLimiter(WebhookRateLimit{Limit: 6, Window: time.Minute}),

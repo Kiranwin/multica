@@ -58,6 +58,7 @@ import type { AppMenuCommand } from "../../../shared/app-menu";
 import type { DaemonStatus } from "../../../shared/daemon-types";
 import type { TrayActiveTaskSummary } from "../../../shared/daemon-tray";
 import { DaemonPanel } from "./daemon-panel";
+import { ProjectFilesPanel } from "./project-files-panel";
 import { selectLocalDaemonTrayTasks } from "./tray-active-tasks";
 import { TabBar } from "./tab-bar";
 import { TabContent } from "./tab-content";
@@ -196,7 +197,7 @@ function MainCanvas({
         railMounted ? "mb-2 md:mb-0" : "mb-2",
       )}
     >
-      {railMounted && <SpacePanel />}
+      {railMounted && <SpacePanel projectPanel={ProjectFilesPanel} />}
       <div className="relative flex min-w-0 flex-1 flex-col overflow-hidden">
         {children}
       </div>
@@ -329,7 +330,7 @@ function DesktopAppMenuBridge({
           if (!activeSlug) return;
           const tabId = useTabStore
             .getState()
-            .addTab(paths.workspace(activeSlug).issues(), "");
+            .addTab(paths.workspace(activeSlug).workbench(), "");
           if (tabId) useTabStore.getState().setActiveTab(tabId);
           return;
         }
@@ -379,7 +380,7 @@ function DesktopAppMenuBridge({
           nav.push(p.issues());
           return;
         case "go-projects":
-          nav.push(p.projects());
+          nav.push(p.projectFiles());
           return;
         case "go-agents":
           if (!isGuest) nav.push(p.agents());
@@ -576,7 +577,7 @@ export function DesktopShell() {
             hasExternalTrigger
             className="flex-1 bg-app-shell [--sidebar-wrapper-fill:var(--app-shell)]"
           >
-            <AppShellProvider renderedPathname={renderedPathname}>
+            <AppShellProvider renderedPathname={renderedPathname} defaultCollapsedPanel="projectFiles">
               <ShellRouteDataPrefetch>
                 {slug && <GlobalShortcuts />}
                 {slug && (
@@ -596,7 +597,7 @@ export function DesktopShell() {
                     className="hidden pt-[7px] md:flex"
                   />
                 )}
-                {slug && <CompactNavSheet />}
+                {slug && <CompactNavSheet projectPanel={ProjectFilesPanel} />}
                 {/* Right side: header + content card */}
                 <div className="flex flex-1 min-w-0 flex-col">
                   <MainTopBar railMounted={Boolean(slug)} />

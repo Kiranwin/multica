@@ -42,9 +42,14 @@ const PEEKS: Partial<Record<AppSpaceId, () => React.ReactNode>> = {
 };
 
 /** The current space's panel content, or null for spaces without one. */
-export function SpacePanelContent({ space }: { space: AppSpaceId | null }) {
+export function SpacePanelContent({ space, projectPanel }: { space: AppSpaceId | null; projectPanel?: () => React.ReactNode }) {
+  if (space === "projectFiles") return projectPanel ? <ProjectPanel panel={projectPanel} /> : null;
   const Panel = space ? PANELS[space] : undefined;
   return Panel ? <Panel /> : null;
+}
+
+function ProjectPanel({ panel: Panel }: { panel: () => React.ReactNode }) {
+  return <Panel />;
 }
 
 const PEEK_EXIT_DURATION = 0.11;
@@ -99,9 +104,10 @@ function SpacePanelPeek({
  * nothing mounts for them. While collapsed, hovering a rail space previews
  * its panel over the page.
  */
-export function SpacePanel() {
+export function SpacePanel({ projectPanel }: { projectPanel?: () => React.ReactNode }) {
   const shell = useAppShell();
-  const { open, isCompact } = useSidebar();
+  const { isCompact } = useSidebar();
+  const open = shell?.panelOpen ?? false;
   const reduceMotion = useReducedMotion();
   const panelRef = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -116,7 +122,7 @@ export function SpacePanel() {
   const { space, hasPanel, peekSpace, navCollapsed } = shell;
   // The current space's own list column floats itself (`ListColumn`).
   const Peek =
-    navCollapsed && peekSpace && (hasPanel || peekSpace !== space) ? PEEKS[peekSpace] : undefined;
+    navCollapsed && peekSpace && (hasPanel || peekSpace !== space) ? (peekSpace === "projectFiles" ? projectPanel : PEEKS[peekSpace]) : undefined;
 
   return (
     <>
@@ -137,7 +143,7 @@ export function SpacePanel() {
           )}
         >
           <div className="flex h-full w-(--sidebar-width) shrink-0 flex-col overflow-hidden border-r">
-            <SpacePanelContent space={space} />
+            <SpacePanelContent space={space} projectPanel={projectPanel} />
           </div>
         </aside>
       )}

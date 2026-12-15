@@ -344,7 +344,9 @@ docker compose -f docker-compose.selfhost.yml down
 ```
 
 <Callout type="warning">
-`docker compose down` は `pgdata` と `backend_uploads` を保持します。`-v` を付けると、データベースを含むこれらのボリュームが削除されます。インスタンスを消去するつもりがない限り、`docker compose down -v` を実行しないでください。
+`docker compose down` は `pgdata`、`backend_uploads`、`backend_project_repositories` を保持します。`-v` を付けると、データベースを含むこれらのボリュームが削除されます。インスタンスを消去するつもりがない限り、`docker compose down -v` を実行しないでください。
+
+送信済みの版を保存する `backend_project_repositories` ボリュームはデータベースと一緒にバックアップしてください。`PROJECT_REPOSITORIES_DIR` を設定する場合はそのディレクトリを永続化し、バックエンドの全インスタンスで共有してください。
 </Callout>
 
 ## アップグレード
@@ -453,6 +455,8 @@ HTTP 200 かつ両方のチェックが `ok` でない場合、新しいバー�
 <Accordion title="Kubernetes でのアップグレード" id="kubernetes">
 
 Helm には独自のアップグレード経路があります。values ファイルで `images.backend.tag` / `images.frontend.tag` に目的のリリースを設定し、`helm upgrade` を実行してください。タグを変えると Pod スペックが変わるため、Kubernetes が新しいイメージを取得して Deployment をロールします。これが確実な経路です。
+
+Helm チャートは送信済みのプロジェクトバージョン用に、既定で有効な専用 PVC `backend.projectRepositories.persistence` を作成します。PostgreSQL と一緒にバックアップしてください。バックエンドを複数レプリカで実行する場合は、各レプリカでリポジトリを共有できる `ReadWriteMany` 対応のストレージクラスを使ってください。
 
 `kubectl -n multica rollout restart` はそれ単体ではアップグレードに**なりません**。チャートは `pullPolicy: IfNotPresent` を同梱しているため（`deploy/helm/multica/values.yaml`）、そのタグをすでにキャッシュしているノードでは古いイメージが再利用され、restart しても何も変わりません。`MULTICA_IMAGE_TAG` の固定と同種の落とし穴です。浮動タグでこの方法を使いたい場合は、先に `images.backend.pullPolicy` / `images.frontend.pullPolicy` を `Always` に設定してください。リポジトリの [Self-hosting guide](https://github.com/multica-ai/multica/blob/main/SELF_HOSTING.md#kubernetes-deployment-alternative) を参照してください。
 

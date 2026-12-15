@@ -9,6 +9,7 @@ import {
   useSidebarTreeStore,
 } from "@multica/core/issues/stores/sidebar-tree-store";
 import { SidebarProvider, useSidebar } from "@multica/ui/components/ui/sidebar";
+import { NavigationProvider } from "../navigation";
 import { renderWithI18n } from "../test/i18n";
 import { AppRail } from "./app-rail";
 import { AppShellProvider, useAppShell } from "./app-shell-context";
@@ -24,34 +25,18 @@ const state = vi.hoisted(() => ({
   chat: { activeSessionId: null as string | null, isOpen: false },
   stuck: [] as unknown[],
   desktop: false,
+  guest: false,
+  slug: "acme",
+  workspaceResolved: true,
   markAllInboxRead: vi.fn(),
   markAllChatsRead: vi.fn(),
 }));
 
 vi.mock("@multica/core/permissions", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@multica/core/permissions")>()),
-  useIsGuest: () => false,
+  useIsGuest: () => state.guest,
 }));
-vi.mock("../navigation", () => ({
-  AppLink: ({
-    children,
-    href,
-    newTabTitle: _newTabTitle,
-    ...props
-  }: { children: ReactNode; href: string; newTabTitle?: string } & React.ComponentProps<"a">) => (
-    <a href={href} {...props}>
-      {children}
-    </a>
-  ),
-  useNavigation: () => ({
-    pathname: state.pathname,
-    searchParams: new URLSearchParams(state.search),
-    push: vi.fn(),
-    openInNewTab: state.desktop ? vi.fn() : undefined,
-    getShareableUrl: (href: string) => href,
-  }),
-  useIntentNavigate: () => vi.fn(),
-}));
+vi.mock("../platform/local-directory", () => ({ isDesktopShell: () => state.desktop }));
 vi.mock("@multica/core/inbox/mutations", () => ({
   useMarkAllInboxRead: () => ({ mutate: state.markAllInboxRead }),
 }));
@@ -62,8 +47,8 @@ vi.mock("@multica/core/paths", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@multica/core/paths")>();
   return {
     ...actual,
-    useCurrentWorkspace: () => ({ id: "ws-1", name: "Acme", slug: "acme" }),
-    useWorkspacePaths: () => actual.paths.workspace("acme"),
+    useCurrentWorkspace: () => state.workspaceResolved ? { id: "ws-1", name: "Acme", slug: state.slug } : null,
+    useWorkspacePaths: () => actual.paths.workspace(state.slug),
   };
 });
 vi.mock("@multica/core/inbox/queries", async (importOriginal) => {
@@ -117,15 +102,27 @@ function renderRail(children?: ReactNode, rail: ReactNode = <AppRail />) {
   });
   client.setQueryData(["chat", "ws-1", "sessions"], state.chatSessions);
   if (state.inboxItems) client.setQueryData(["inbox", "ws-1", "list"], state.inboxItems);
+  const push = vi.fn();
   const tree = () => (
     <QueryClientProvider client={client}>
-      <SidebarProvider>
-        <AppShellProvider>
-          {rail}
-          <CollapseButton />
-          {children}
-        </AppShellProvider>
-      </SidebarProvider>
+      <NavigationProvider value={{
+        pathname: state.pathname,
+        searchParams: new URLSearchParams(state.search),
+        hash: "",
+        push,
+        replace: vi.fn(),
+        back: vi.fn(),
+        openInNewTab: state.desktop ? vi.fn() : undefined,
+        getShareableUrl: (href) => href,
+      }}>
+        <SidebarProvider>
+          <AppShellProvider>
+            {rail}
+            <CollapseButton />
+            {children}
+          </AppShellProvider>
+        </SidebarProvider>
+      </NavigationProvider>
     </QueryClientProvider>
   );
   const result = renderWithI18n(tree());
@@ -134,7 +131,7 @@ function renderRail(children?: ReactNode, rail: ReactNode = <AppRail />) {
     state.search = search;
     result.rerender(tree());
   };
-  return { ...result, client, visit };
+  return { ...result, client, push, visit };
 }
 
 const link = (href: string) => document.querySelector<HTMLAnchorElement>(`a[href="${href}"]`);
@@ -150,6 +147,9 @@ beforeEach(() => {
   state.chat = { activeSessionId: null, isOpen: false };
   state.stuck = [];
   state.desktop = false;
+  state.guest = false;
+  state.slug = "acme";
+  state.workspaceResolved = true;
   state.markAllInboxRead.mockReset();
   state.markAllChatsRead.mockReset();
   useRailOrderStore.setState({ order: null });
@@ -184,7 +184,7 @@ describe("AppRail order", () => {
   // dnd-kit stops the release's click at the document without cancelling
   // it, so the link would navigate natively even though React never sees it.
   it("does not open the space released at the end of a drag", async () => {
-    renderRail();
+    const { push } = renderRail();
     const chat = link("/acme/chat")!;
     const pointer = { isPrimary: true, button: 0, clientX: 30, clientY: 300 };
     fireEvent.pointerDown(chat, pointer);
@@ -192,9 +192,11 @@ describe("AppRail order", () => {
     fireEvent.pointerUp(document, { ...pointer, clientY: 310 });
 
     expect(fireEvent.click(chat)).toBe(false);
+    expect(push).not.toHaveBeenCalled();
 
     await new Promise((resolve) => setTimeout(resolve, 60));
-    expect(fireEvent.click(chat)).toBe(true);
+    fireEvent.click(chat);
+    expect(push).toHaveBeenCalledWith("/acme/chat");
   });
 });
 
@@ -228,6 +230,81 @@ describe("AppRail spaces", () => {
     state.pathname = "/acme/runtimes";
     renderRail();
     expect(link("/acme/agents")).toHaveAttribute("aria-current", "page");
+  });
+});
+
+describe("AppRail Workbench", () => {
+  it("opens Workbench directly and highlights it separately from Work", () => {
+    state.desktop = true;
+    const { push, visit } = renderRail();
+    visit("/acme/projects/p-1");
+    visit("/acme/agents");
+    const tile = screen.getByRole("link", { name: "Workbench" });
+    expect(tile).not.toHaveAttribute("aria-current");
+    fireEvent.click(tile);
+    expect(push).toHaveBeenCalledWith("/acme/workbench");
+
+    visit("/acme/workbench", "from=test");
+    expect(tile).toHaveAttribute("aria-current", "page");
+    expect(link("/acme/projects/p-1")).not.toHaveAttribute("aria-current");
+    expect(link("/acme/projects/p-1")).toBeInTheDocument();
+    visit("/acme/projects/p-1");
+    expect(tile).not.toHaveAttribute("aria-current");
+    expect(link("/acme/issues")).toHaveAttribute("aria-current", "page");
+  });
+
+  it("retargets the link on workspace switch and hides it without a resolved workspace", () => {
+    state.desktop = true;
+    state.pathname = "/acme/workbench";
+    const { push, visit } = renderRail();
+    expect(link("/acme/workbench")).toHaveAttribute("aria-current", "page");
+
+    state.slug = "beta";
+    visit("/beta/my-issues");
+    expect(link("/acme/workbench")).toBeNull();
+    expect(link("/beta/workbench")).not.toHaveAttribute("aria-current");
+    fireEvent.click(link("/beta/workbench")!);
+    expect(push).toHaveBeenLastCalledWith("/beta/workbench");
+
+    state.workspaceResolved = false;
+    visit("/");
+    expect(screen.queryByRole("link", { name: "Workbench" })).not.toBeInTheDocument();
+  });
+
+  it("keeps the guest's Work navigation available on desktop without exposing member spaces", () => {
+    state.desktop = true;
+    state.guest = true;
+    state.pathname = "/acme/workbench";
+    renderRail();
+    expect(link("/acme/workbench")).toHaveAttribute("aria-current", "page");
+    expect(link("/acme/my-issues")).toBeInTheDocument();
+    for (const segment of ["issues", "agents", "docs", "chat", "autopilots"]) {
+      expect(link(`/acme/${segment}`)).toBeNull();
+    }
+    expect(screen.queryByRole("button", { name: /^new issue$/i })).not.toBeInTheDocument();
+  });
+
+  it("does not add a Workbench link to the web rail", () => {
+    renderRail();
+    expect(link("/acme/workbench")).toBeNull();
+  });
+});
+
+describe("AppRail project files", () => {
+  it("opens the desktop project files canvas and keeps the Projects entry active for selected projects", () => {
+    state.desktop = true;
+    const { push, visit } = renderRail();
+    const tile = link("/acme/project-files")!;
+    fireEvent.click(tile);
+    expect(push).toHaveBeenCalledWith("/acme/project-files");
+    visit("/acme/project-files/p-1");
+    expect(tile).toHaveAttribute("aria-current", "page");
+    expect(link("/acme/issues")).not.toHaveAttribute("aria-current");
+  });
+
+  it("does not expose the desktop canvas on the web rail", () => {
+    renderRail();
+    expect(link("/acme/project-files")).toBeNull();
   });
 });
 

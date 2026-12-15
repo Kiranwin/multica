@@ -1,0 +1,282 @@
+.project-file-dots {
+  background-color: var(--page-canvas);
+  background-image:
+    radial-gradient(circle, color-mix(in srgb, var(--muted-foreground) 17%, transparent) 0.75px, transparent 1px),
+    radial-gradient(ellipse at 12% 8%, color-mix(in srgb, var(--brand) 3%, transparent), transparent 62%);
+  background-size: 20px 20px, 100% 100%;
+}
+
+.project-canvas-branch {
+  fill: none;
+  stroke: var(--canvas-line-gradient, color-mix(in srgb, var(--canvas-accent, var(--muted-foreground)) 72%, var(--page-canvas)));
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+.project-canvas-tile {
+  --canvas-card-accent: var(--canvas-accent, var(--brand));
+}
+
+.project-canvas-card-body[data-color],
+.project-canvas-card-body[data-kind="project-title"] {
+  border-color: color-mix(in srgb, var(--canvas-card-accent) 42%, var(--border));
+  background-color: color-mix(in srgb, var(--canvas-card-accent) 8%, var(--card));
+}
+
+.project-canvas-card-body[data-kind="project-title"] {
+  box-shadow: inset 0 3px var(--canvas-card-accent), var(--shadow-surface);
+}
+
+.project-canvas-card-body[data-kind="sticky-note"] {
+  --canvas-card-accent: var(--canvas-accent, var(--palette-yellow, #eab308));
+  border-color: color-mix(in srgb, var(--canvas-card-accent) 55%, var(--border));
+  border-radius: 3px;
+  background-color: color-mix(in srgb, var(--canvas-card-accent) 24%, var(--card));
+  box-shadow: 1px 5px 10px color-mix(in srgb, var(--foreground) 13%, transparent);
+}
+
+.project-canvas-sticky-note {
+  background-image:
+    linear-gradient(135deg, transparent 0 12px, color-mix(in srgb, var(--canvas-card-accent) 42%, var(--card)) 12px) top right / 13px 13px no-repeat,
+    repeating-linear-gradient(to bottom, transparent 0 23px, color-mix(in srgb, var(--canvas-card-accent) 13%, transparent) 23px 24px);
+}
+
+.project-canvas-sticky-rule {
+  width: 100%;
+  height: 1px;
+  flex: 0 0 auto;
+  margin-top: 3px;
+  background: color-mix(in srgb, var(--canvas-card-accent) 35%, transparent);
+}
+
+.project-canvas-sticky-pin {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  width: 9px;
+  height: 9px;
+  translate: -50% 0;
+  border: 1px solid color-mix(in srgb, var(--foreground) 28%, transparent);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--destructive) 82%, var(--canvas-card-accent));
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--foreground) 28%, transparent);
+}
+
+.project-canvas-sticky-pin::after {
+  position: absolute;
+  top: 6px;
+  left: 3px;
+  width: 1px;
+  height: 6px;
+  rotate: -18deg;
+  background: color-mix(in srgb, var(--foreground) 42%, transparent);
+  content: "";
+}
+
+.project-canvas-sticky-pin-button {
+  background: color-mix(in srgb, var(--canvas-card-accent) 36%, var(--card));
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--foreground) 20%, transparent);
+}
+
+.project-canvas-sticky-pin-button svg {
+  width: 13px;
+  height: 13px;
+}
+
+.project-canvas-card-body:is([aria-pressed="true"], [data-canvas-connect-target]) {
+  border-color: var(--canvas-card-accent);
+}
+
+.project-canvas-card-time {
+  font-size: calc(var(--text-micro) * 10 / 11);
+  line-height: calc(var(--text-micro--line-height) * 4 / 5);
+}
+
+.project-canvas-emphasis[data-dimmed] { opacity: 0.44; }
+.project-canvas-emphasis[data-dimmed]:is(:hover, :focus-visible) { opacity: 1; }
+.project-canvas-card-body[data-related]:not([aria-pressed="true"], [data-color]) {
+  border-color: color-mix(in srgb, var(--brand) 44%, var(--border));
+}
+
+.project-canvas-branch[data-related]:not([data-color]), .project-canvas-branch.stroke-brand {
+  stroke: var(--brand);
+}
+
+.project-canvas-branch[data-related], .project-canvas-branch.stroke-brand {
+  stroke-width: 2;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .project-canvas-emphasis {
+    transition: opacity 150ms var(--ease-ui-out);
+  }
+}
+
+.project-canvas-line-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 14;
+  pointer-events: stroke;
+  cursor: pointer;
+}
+
+.project-canvas-edge,
+.project-canvas-corner {
+  position: absolute;
+  z-index: 1;
+}
+
+.project-canvas-edge {
+  --handle-inset: calc(var(--canvas-handle-size) / -2);
+}
+
+.project-canvas-handle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--canvas-handle-size);
+  height: var(--canvas-handle-size);
+  translate: -50% -50%;
+  visibility: hidden;
+  cursor: crosshair;
+}
+
+.project-canvas-handle::after {
+  position: absolute;
+  inset: 16%;
+  border-radius: 50%;
+  background: var(--card);
+  border: 2px solid var(--canvas-card-accent);
+  content: "";
+}
+
+.project-canvas-edge:hover .project-canvas-handle,
+.project-canvas-edge:focus-within .project-canvas-handle,
+.project-canvas-edge:has([data-popup-open]) .project-canvas-handle,
+.project-canvas-tile[data-selected] .project-canvas-handle {
+  visibility: visible;
+}
+
+.project-canvas-tile:is(:hover, :focus-within, :has(.project-canvas-attach[data-popup-open])) {
+  z-index: 21;
+}
+
+.project-canvas-reference-copy {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.project-canvas-tile:hover .project-canvas-reference-copy,
+.project-canvas-tile:focus-within .project-canvas-reference-copy {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.project-canvas-attach {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(var(--canvas-handle-size) * 1.48);
+  height: calc(var(--canvas-handle-size) * 1.48);
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--canvas-card-accent);
+  background: var(--card);
+  color: var(--canvas-card-accent);
+  opacity: 0;
+  pointer-events: none;
+  cursor: pointer;
+}
+
+.project-canvas-attach svg {
+  width: 72%;
+  height: 72%;
+}
+
+.project-canvas-edge:hover .project-canvas-attach,
+.project-canvas-attach:is(:focus-visible, [data-popup-open]) {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.project-canvas-attach[data-popup-open] {
+  background: color-mix(in srgb, var(--canvas-card-accent) 14%, var(--card));
+}
+
+.project-canvas-edge[data-edge="right"] .project-canvas-attach { margin-left: calc(var(--canvas-handle-size) * 1.6); }
+.project-canvas-edge[data-edge="left"] .project-canvas-attach { margin-left: calc(var(--canvas-handle-size) * -1.6); }
+.project-canvas-edge[data-edge="top"] .project-canvas-attach { margin-top: calc(var(--canvas-handle-size) * -1.6); }
+.project-canvas-edge[data-edge="bottom"] .project-canvas-attach { margin-top: calc(var(--canvas-handle-size) * 1.6); }
+
+.project-canvas-edge:has(.project-canvas-attach)::before {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--canvas-handle-size);
+  height: var(--canvas-handle-size);
+  translate: -50% -50%;
+  content: "";
+}
+
+.project-canvas-edge:is([data-edge="right"], [data-edge="left"])::before {
+  width: calc(var(--canvas-handle-size) * 2.4);
+}
+
+.project-canvas-edge:is([data-edge="top"], [data-edge="bottom"])::before {
+  height: calc(var(--canvas-handle-size) * 2.4);
+}
+
+.project-canvas-edge[data-edge="right"]::before { margin-left: calc(var(--canvas-handle-size) * 0.7); }
+.project-canvas-edge[data-edge="left"]::before { margin-left: calc(var(--canvas-handle-size) * -0.7); }
+.project-canvas-edge[data-edge="top"]::before { margin-top: calc(var(--canvas-handle-size) * -0.7); }
+.project-canvas-edge[data-edge="bottom"]::before { margin-top: calc(var(--canvas-handle-size) * 0.7); }
+
+.project-canvas-edge:is([data-edge="top"], [data-edge="bottom"]) {
+  inset-inline: var(--canvas-handle-size);
+  height: var(--canvas-handle-size);
+}
+
+.project-canvas-edge:is([data-edge="left"], [data-edge="right"]) {
+  inset-block: var(--canvas-handle-size);
+  width: var(--canvas-handle-size);
+}
+
+.project-canvas-edge[data-edge="top"] { top: var(--handle-inset); }
+.project-canvas-edge[data-edge="bottom"] { bottom: var(--handle-inset); }
+.project-canvas-edge[data-edge="left"] { left: var(--handle-inset); }
+.project-canvas-edge[data-edge="right"] { right: var(--handle-inset); }
+
+.project-canvas-corner {
+  box-sizing: border-box;
+  width: calc(var(--canvas-handle-size) * 0.65);
+  height: calc(var(--canvas-handle-size) * 0.65);
+  border: 1px solid var(--primary);
+  background: var(--card);
+}
+
+.project-canvas-corner[data-canvas-corner="nw"] { top: 0; left: 0; translate: -50% -50%; cursor: nwse-resize; }
+.project-canvas-corner[data-canvas-corner="ne"] { top: 0; right: 0; translate: 50% -50%; cursor: nesw-resize; }
+.project-canvas-corner[data-canvas-corner="sw"] { bottom: 0; left: 0; translate: -50% 50%; cursor: nesw-resize; }
+.project-canvas-corner[data-canvas-corner="se"] { right: 0; bottom: 0; translate: 50% 50%; cursor: nwse-resize; }
+
+.project-canvas-viewport[data-pan-ready], .project-canvas-viewport[data-pan-ready] :is([data-canvas-card], button[data-canvas-card-button], [data-canvas-line], .project-canvas-handle, .project-canvas-corner) {
+  cursor: grab;
+}
+
+.project-canvas-viewport[data-panning], .project-canvas-viewport[data-panning] :is([data-canvas-card], button[data-canvas-card-button], [data-canvas-line], .project-canvas-handle, .project-canvas-corner) {
+  cursor: grabbing;
+}
+
+.project-canvas-viewport[data-pan-ready] .project-canvas-edge,
+.project-canvas-tile[data-connecting] .project-canvas-edge,
+.project-canvas-tile[data-connecting] .project-canvas-corner {
+  pointer-events: none;
+}
+
+.project-canvas-viewport[data-pan-ready] .project-canvas-attach,
+.project-canvas-tile[data-connecting] .project-canvas-attach {
+  pointer-events: none;
+  opacity: 0;
+}

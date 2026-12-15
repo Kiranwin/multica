@@ -54,7 +54,7 @@ beforeEach(() => {
   overlay.overlay = null;
   auth.logout.mockReset();
   useTabStore.getState().reset();
-  useTabStore.getState().switchWorkspace("acme"); // default tab /acme/issues
+  useTabStore.getState().switchWorkspace("acme", "/acme/issues");
   Object.defineProperty(window, "desktopAPI", {
     configurable: true,
     value: {
@@ -168,7 +168,7 @@ describe("push", () => {
     (method) => {
       const store = useTabStore.getState();
       store.switchWorkspace("butter", "/butter/projects");
-      store.switchWorkspace("acme");
+      store.switchWorkspace("acme", "/acme/issues");
       const getAdapter = renderProvider();
 
       getAdapter()[method]("/butter/issues");
@@ -182,18 +182,18 @@ describe("push", () => {
     },
   );
 
-  it("lands on Issues when switching to a workspace with no tabs yet", () => {
+  it("lands on Workbench when switching to a workspace with no tabs yet", () => {
     const getAdapter = renderProvider();
 
     getAdapter().push("/butter/issues");
 
-    expect(getActiveTab(useTabStore.getState())?.url).toBe("/butter/issues");
+    expect(getActiveTab(useTabStore.getState())?.url).toBe("/butter/workbench");
   });
 
   it("still opens a deeper cross-workspace path under Issues", () => {
     const store = useTabStore.getState();
     store.switchWorkspace("butter", "/butter/projects");
-    store.switchWorkspace("acme");
+    store.switchWorkspace("acme", "/acme/issues");
     const getAdapter = renderProvider();
 
     getAdapter().push("/butter/issues/BUT-1");
@@ -387,7 +387,7 @@ describe("existing reserved workspace navigation", () => {
       });
       expect(useTabStore.getState().activeWorkspaceSlug).toBe("dingtalk");
       expect(getActiveTab(useTabStore.getState())?.url).toBe(
-        action === "push" ? "/dingtalk/issues" : "/dingtalk/issues/ISS-1",
+        action === "push" ? "/dingtalk/workbench" : "/dingtalk/issues/ISS-1",
       );
     },
   );

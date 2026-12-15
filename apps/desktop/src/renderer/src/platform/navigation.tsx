@@ -83,7 +83,7 @@ function tryRouteToOverlay(path: string): boolean {
  * from active" into "switch the tab-group that's visible in the TabBar".
  *
  * The target's bare Issues root (what the workspace switchers send, and where
- * web lands) resumes the workspace's last active tab instead, or Issues if it
+ * web lands) resumes the workspace's last active tab instead, or Workbench if it
  * has none. Any deeper path opens exactly that path. When another window
  * already shows the target workspace, that window takes the navigation.
  */

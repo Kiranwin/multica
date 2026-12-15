@@ -197,6 +197,7 @@ The chart creates the following resources in the target namespace:
 
 - `multica-postgres` — `pgvector/pgvector:pg17` backed by a 10Gi PVC
 - `multica-backend` — Go API/WS server. Backed by a 5Gi `ReadWriteOnce` uploads PVC by default; set `backend.uploads.persistence.enabled=false` when you have configured S3 (`backend.config.s3Bucket`) and don't want the chart to declare the PVC at all.
+- `multica-backend-project-repositories` — a separate 20Gi `ReadWriteOnce` PVC for submitted project versions. It stays enabled when attachment uploads use S3. Back it up with Postgres. Backend replicas share these bare repositories, so use a compatible `ReadWriteMany` storage class when running more than one replica.
 - `multica-frontend` — Next.js standalone server
 - `multica-collab` — live doc co-editing, only when `collab.enabled=true` (see [Live doc co-editing](#live-doc-co-editing-optional))
 - Two `Ingress` resources: one for the web host, one for the backend host

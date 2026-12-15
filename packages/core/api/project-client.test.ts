@@ -12,6 +12,11 @@ const endpoints = ["list", "get", "create", "update"] as const;
 afterEach(() => vi.unstubAllGlobals());
 
 describe("project API response boundaries", () => {
+  it("uses an empty history for a malformed project version list", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ versions: "invalid" })));
+    expect(await new ApiClient("https://api.example.test").listProjectVersions("project")).toEqual({ versions: [] });
+  });
+
   it.each(endpoints)("validates %s responses from older backends", async (endpoint) => {
     const body = endpoint === "list" ? { projects: [project], total: 1 } : project;
     vi.stubGlobal("fetch", vi.fn().mockImplementation(async () =>

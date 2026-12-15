@@ -89,6 +89,7 @@ vi.mock("@multica/core/paths", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@multica/core/paths")>()),
   paths: {
     workspace: (slug: string) => ({
+      workbench: () => `/${slug}/workbench`,
       issues: () => `/${slug}/issues`,
     }),
   },

@@ -28,6 +28,8 @@ const MemberDetailPage = lazy(() => import("./pages/member-detail-page").then((m
 const RuntimeDetailPage = lazy(() => import("./pages/runtime-detail-page").then((m) => ({ default: m.RuntimeDetailPage })));
 const RuntimeSettingsPage = lazy(() => import("./pages/runtime-detail-page").then((m) => ({ default: m.RuntimeSettingsPage })));
 const AttachmentPreviewRoute = lazy(() => import("./pages/attachment-preview-page").then((m) => ({ default: m.AttachmentPreviewRoute })));
+const WorkbenchPage = lazy(() => import("./pages/workbench-page").then((m) => ({ default: m.WorkbenchPage })));
+const ProjectFilesPage = lazy(() => import("./pages/project-files-page").then((m) => ({ default: m.ProjectFilesPage })));
 const ProjectsPage = lazy(() => import("@multica/views/projects/components").then((m) => ({ default: m.ProjectsPage })));
 const DashboardPage = lazy(() => import("@multica/views/dashboard").then((m) => ({ default: m.DashboardPage })));
 const AutopilotsPage = lazy(() => import("@multica/views/autopilots/components").then((m) => ({ default: m.AutopilotsPage })));
@@ -102,7 +104,7 @@ export const appRoutes: RouteObject[] = [
         path: ":workspaceSlug",
         element: <WorkspaceRouteLayout />,
         children: [
-          // A bare `/{slug}` URL is normalized to `/{slug}/issues` by
+          // A bare `/{slug}` URL is normalized to `/{slug}/workbench` by
           // sanitizeTabPath before it ever becomes a session, so the index
           // route is unreachable in practice; null keeps it a harmless
           // safety net instead of an in-router <Navigate> (MUL-4741
@@ -122,6 +124,8 @@ export const appRoutes: RouteObject[] = [
             path: "issues/:id/deliverables/:name",
             element: <IssueDetailPage />,
           },
+          { path: "workbench", element: <WorkbenchPage /> },
+          { path: "project-files/:id?", element: <ProjectFilesPage /> },
           { path: "projects", element: <ProjectsPage /> },
           { path: "projects/:id", element: <ProjectDetailPage /> },
           { path: "autopilots", element: <AutopilotsPage /> },

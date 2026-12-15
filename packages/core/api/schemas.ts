@@ -1907,6 +1907,30 @@ export const ProjectSchema = z.object({
   archived_by_id: z.string().nullable().default(null).catch(null),
 }).loose();
 
+export const ProjectVersionSchema = z.object({
+  commit: z.string().default(""),
+  message: z.string().default(""),
+  created_at: z.string().default(""),
+}).loose();
+
+export const ListProjectVersionsResponseSchema = z.object({
+  versions: z.array(ProjectVersionSchema).default([]),
+}).loose();
+
+export const ProjectManifestSchema = z.object({
+  entries: z.array(z.object({
+    id: z.string().uuid(), path: z.string(), object: z.string(), size: z.number().int().nonnegative(), directory: z.boolean(),
+    modified_at_ms: z.number().int().min(-8.64e15).max(8.64e15).optional().catch(undefined),
+  })),
+});
+export type ProjectManifest = z.infer<typeof ProjectManifestSchema>;
+export const MissingProjectObjectsSchema = z.object({ missing: z.array(z.string().regex(/^[a-f0-9]{40}$/)) });
+export const CreateProjectVersionResponseSchema = z.object({
+  commit: z.string().default(""),
+}).loose();
+
+export type ProjectVersion = z.infer<typeof ProjectVersionSchema>;
+
 export const ArchiveProjectResponseSchema = ProjectSchema.extend({
   paused_autopilot_ids: z.array(z.string()).default([]).catch([]),
 });

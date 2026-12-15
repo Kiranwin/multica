@@ -14,9 +14,11 @@ describe("paths.workspace() shape", () => {
     // Check that none of the parameterless paths embed a leaked literal and
     // that each method emits its explicitly registered workspace subpath.
     const expectedSegments: Array<[string, string]> = [
+      ["workbench", "workbench"],
       ["usage", "usage"],
       ["issues", "issues"],
       ["projects", "projects"],
+      ["projectFiles", "project-files"],
       ["autopilots", "autopilots"],
       ["agents", "agents"],
       ["newAgent", "agents/new"],

@@ -10,7 +10,7 @@ import { useNavigation } from "../navigation";
  * list-and-detail pages that already render their own list column in the
  * same card, so the shell adds no panel for them.
  */
-export const PANEL_SPACES: ReadonlySet<AppSpaceId> = new Set(["work", "team", "autopilots", "docs"]);
+export const PANEL_SPACES: ReadonlySet<AppSpaceId> = new Set(["work", "team", "autopilots", "docs", "projectFiles"]);
 
 // Opening waits for the pointer to settle so sweeping across the rail does
 // not flash every panel; closing waits long enough to cross the gap between
@@ -22,6 +22,7 @@ interface AppShellContextValue {
   space: AppSpaceId | null;
   /** The current space has a shell panel (collapsible with the sidebar toggle). */
   hasPanel: boolean;
+  panelOpen: boolean;
   /**
    * Chat and Settings keep their own list column, which collapses with
    * the space panel. Tracked apart from the panel's open state so the md–lg
@@ -53,6 +54,7 @@ const AppShellContext = createContext<AppShellContextValue | null>(null);
 
 export function AppShellProvider({
   renderedPathname,
+  defaultCollapsedPanel,
   children,
 }: {
   /**
@@ -62,6 +64,7 @@ export function AppShellProvider({
    * space's layout.
    */
   renderedPathname?: string | null;
+  defaultCollapsedPanel?: AppSpaceId;
   children: React.ReactNode;
 }) {
   const { pathname, searchParams } = useNavigation();
@@ -139,7 +142,13 @@ export function AppShellProvider({
   const setSidebarOpen = sidebar?.setOpen;
   const sidebarOpen = sidebar?.open ?? true;
   const isCompact = sidebar?.isCompact ?? false;
-  const usesListColumn = space !== null && !hasPanel;
+  const [panelOverride, setPanelOverride] = useState({ space, open: false });
+  if (panelOverride.space !== space) setPanelOverride({ space, open: false });
+  const usesPanelOverride = space != null && space === defaultCollapsedPanel;
+  const panelOpen = isCompact ? (sidebar?.openMobile ?? false)
+    : usesPanelOverride ? panelOverride.space === space && panelOverride.open : sidebarOpen;
+  // Workbench has neither a panel nor a list column: it is a single page.
+  const usesListColumn = space !== null && !hasPanel && space !== "workbench";
   // One toggle for the whole nav: whatever the current space shows decides
   // the direction, and the panel and every list column follow it together.
   const toggleNav = useCallback(() => {
@@ -147,16 +156,22 @@ export function AppShellProvider({
       toggleSidebar?.();
       return;
     }
+    if (!hasPanel && !usesListColumn) return;
+    if (usesPanelOverride) {
+      setPanelOverride({ space, open: !panelOpen });
+      return;
+    }
     const collapse = usesListColumn ? !listCollapsed : sidebarOpen;
     setSidebarOpen(!collapse);
     setListCollapsed(collapse);
-  }, [isCompact, listCollapsed, setSidebarOpen, sidebarOpen, toggleSidebar, usesListColumn]);
-  const navCollapsed = !isCompact && (usesListColumn ? listCollapsed : !sidebarOpen);
+  }, [hasPanel, isCompact, listCollapsed, panelOpen, setSidebarOpen, sidebarOpen, space, toggleSidebar, usesListColumn, usesPanelOverride]);
+  const navCollapsed = !isCompact && (space === "workbench" || (usesListColumn ? listCollapsed : !panelOpen));
 
   const value = useMemo<AppShellContextValue>(
     () => ({
       space,
       hasPanel,
+      panelOpen,
       listCollapsed,
       setListCollapsed,
       toggleNav,
@@ -171,6 +186,7 @@ export function AppShellProvider({
     [
       space,
       hasPanel,
+      panelOpen,
       listCollapsed,
       toggleNav,
       navCollapsed,

@@ -22,6 +22,9 @@ import {
   setupDaemonManager,
 } from "./daemon-manager";
 import { setupLocalDirectory } from "./local-directory";
+import { setupProjectCanvas } from "./project-canvas";
+import { cleanupProjectHistoryPreviews } from "./project-version-workspace";
+import { setupProjectFiles } from "./project-files";
 import { setupThemeFolder } from "./theme-folder";
 import { setupVoiceInput } from "./voice";
 import { configureLinuxFileDialogs } from "./linux-file-dialog";
@@ -927,6 +930,13 @@ if (!gotTheLock) {
   if (devAuthToken) dispatchToMainRenderer("auth:token", devAuthToken);
 
   app.whenReady().then(async () => {
+    void Promise.all([
+      cleanupProjectHistoryPreviews(join(app.getPath("userData"), "project-versions")),
+      cleanupProjectHistoryPreviews(join(app.getPath("temp"), "Multica", "project-history")),
+    ]).catch((error: unknown) => {
+      console.warn("Could not clean expired project history previews", error);
+    });
+
     const viteEnv = import.meta.env as ImportMetaEnv & {
       readonly VITE_API_URL?: string;
       readonly VITE_WS_URL?: string;
@@ -1496,6 +1506,15 @@ if (!gotTheLock) {
     });
 
     setupLocalDirectory(() => mainWindows.mostRecent());
+    const projectFileScope = (window: BrowserWindow) => {
+      const userId = authSessionCoordinator.activeMainUserId(window);
+      const workspaceSlug = mainWindows.workspaceOf(window);
+      return userId && workspaceSlug ? { userId, workspaceSlug } : null;
+    };
+    setupProjectCanvas(projectFileScope, setupProjectFiles(projectFileScope), () => {
+      if (!runtimeConfigResult.ok) throw new Error("Project API is unavailable");
+      return runtimeConfigResult.config.apiUrl;
+    });
     setupThemeFolder();
     setupVoiceInput();
 

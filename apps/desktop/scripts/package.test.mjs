@@ -472,4 +472,9 @@ describe("electron-builder.yml packaging config", () => {
     expect(entries.length).toBeGreaterThan(0);
     expect(entries).toContain("!dist/**");
   });
+
+  it("excludes live Turbo logs from the app and its workspace dependencies", () => {
+    expect(configPath, "electron-builder.yml not found").toBeTruthy();
+    expect(readFilesBlock(readFileSync(configPath, "utf-8"))).toContain("!**/.turbo/**");
+  });
 });
