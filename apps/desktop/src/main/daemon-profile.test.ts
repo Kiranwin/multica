@@ -21,35 +21,35 @@ const DEFAULT_CLI_CONFIG = join(MULTICA_DIR, "config.json");
 describe("deriveProfileName", () => {
   it("names the profile after the target host", () => {
     expect(deriveProfileName("https://api.multica.ai")).toBe(
-      "desktop-api.multica.ai",
+      "desktop-local-api.multica.ai",
     );
   });
 
   it("replaces the port colon so the name is path-safe", () => {
     expect(deriveProfileName("http://localhost:8080")).toBe(
-      "desktop-localhost-8080",
+      "desktop-local-localhost-8080",
     );
   });
 
   it("falls back to a fixed name on an unparseable URL", () => {
-    expect(deriveProfileName("not a url")).toBe("desktop");
+    expect(deriveProfileName("not a url")).toBe("desktop-local");
   });
 });
 
 describe("profile paths", () => {
   it("always resolves under profiles/<name>", () => {
-    const dir = join(MULTICA_DIR, "profiles", "desktop-api.multica.ai");
-    expect(profileDir("desktop-api.multica.ai")).toBe(dir);
-    expect(profileConfigPath("desktop-api.multica.ai")).toBe(
+    const dir = join(MULTICA_DIR, "profiles", "desktop-local-api.multica.ai");
+    expect(profileDir("desktop-local-api.multica.ai")).toBe(dir);
+    expect(profileConfigPath("desktop-local-api.multica.ai")).toBe(
       join(dir, "config.json"),
     );
-    expect(profileLogPath("desktop-api.multica.ai")).toBe(
+    expect(profileLogPath("desktop-local-api.multica.ai")).toBe(
       join(dir, "daemon.log"),
     );
-    expect(profilePidPath("desktop-api.multica.ai")).toBe(
+    expect(profilePidPath("desktop-local-api.multica.ai")).toBe(
       join(dir, "daemon.pid"),
     );
-    expect(profileUserIdPath("desktop-api.multica.ai")).toBe(
+    expect(profileUserIdPath("desktop-local-api.multica.ai")).toBe(
       join(dir, ".desktop-user-id"),
     );
   });
@@ -65,7 +65,7 @@ describe("profile paths", () => {
   });
 
   it("never yields the default CLI config path for any input", () => {
-    for (const name of ["desktop-api.multica.ai", "desktop", "x"]) {
+    for (const name of ["desktop-local-api.multica.ai", "desktop", "x"]) {
       expect(profileConfigPath(name)).not.toBe(DEFAULT_CLI_CONFIG);
     }
     expect(() => profileConfigPath("")).toThrow();
@@ -74,9 +74,9 @@ describe("profile paths", () => {
 
 describe("profileArgs", () => {
   it("selects the Desktop-owned profile", () => {
-    expect(profileArgs("desktop-api.multica.ai")).toEqual([
+    expect(profileArgs("desktop-local-api.multica.ai")).toEqual([
       "--profile",
-      "desktop-api.multica.ai",
+      "desktop-local-api.multica.ai",
     ]);
   });
 
@@ -96,14 +96,14 @@ describe("healthPortForProfile", () => {
   });
 
   it("never derives the default profile's port", () => {
-    for (const name of ["desktop-api.multica.ai", "desktop", "x", "a".repeat(50)]) {
+    for (const name of ["desktop-local-api.multica.ai", "desktop", "x", "a".repeat(50)]) {
       expect(healthPortForProfile(name)).not.toBe(DEFAULT_HEALTH_PORT);
     }
   });
 
   it("derives a stable per-profile port above the default", () => {
-    const port = healthPortForProfile("desktop-api.multica.ai");
+    const port = healthPortForProfile("desktop-local-api.multica.ai");
     expect(port).toBeGreaterThan(DEFAULT_HEALTH_PORT);
-    expect(port).toBe(healthPortForProfile("desktop-api.multica.ai"));
+    expect(port).toBe(healthPortForProfile("desktop-local-api.multica.ai"));
   });
 });

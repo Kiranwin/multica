@@ -1,6 +1,6 @@
 ---
 title: Desktop app
-description: Install Multica Desktop, use desktop tabs and the built-in daemon, and connect to a self-hosted instance.
+description: Install Multica Local, use desktop tabs and the built-in daemon, and connect to a self-hosted instance.
 ---
 
 import { Callout } from "fumadocs-ui/components/callout";
@@ -8,7 +8,7 @@ import { Step, Steps } from "fumadocs-ui/components/steps";
 import { Tab, Tabs } from "fumadocs-ui/components/tabs";
 import { DesktopTabsDemo } from "@/components/demos/desktop-tabs-demo";
 
-Multica Desktop is available for macOS, Windows, and Linux. It uses the same account and workspace data as the web app, but it manages the daemon on your machine automatically and keeps a separate set of tabs for each workspace.
+Multica Local is available for macOS, Windows, and Linux. It uses the same account and workspace data as the web app, but it manages the daemon on your machine automatically and keeps a separate set of tabs for each workspace.
 
 ## Desktop and web
 
@@ -17,7 +17,7 @@ Multica Desktop is available for macOS, Windows, and Linux. It uses the same acc
 | How you open it | Browser | Install the desktop app |
 | Workspace tabs | Uses browser tabs | Each workspace keeps its own set of tabs |
 | Daemon | Install and start the CLI separately | Started by the app automatically after sign-in |
-| Updates | Refresh the page | Updated through the desktop app |
+| Updates | Refresh the page | Install manually |
 
 Web is more convenient for a quick look or on a shared computer.
 
@@ -27,7 +27,7 @@ You can be signed in to both at the same time. As long as they connect to the sa
 
 <Steps>
 <Step>
-Pick the installer that matches your OS and CPU architecture from the [Multica downloads page](https://multica.ai/download):
+Use the Multica Local installer for your operating system and processor.
 
 | Platform | Installer |
 | --- | --- |
@@ -36,6 +36,8 @@ Pick the installer that matches your OS and CPU architecture from the [Multica d
 | Linux | `.AppImage`, `.deb`, or `.rpm` |
 </Step>
 <Step>
+Before first launch, close Multica. Multica Local copies project folder grants, canvas data, version state and desktop settings once, keeping the originals. Sign in again. Browser sign-in and app connections require the matching web build with `multica-local://` callbacks.
+
 After installing, sign in with the same email you use on the web. Once signed in, Desktop starts its own bundled Multica CLI and detects the AI coding tools already installed on the machine.
 </Step>
 </Steps>
@@ -99,7 +101,7 @@ Turning off **Voice input** hides the mic and disables its shortcut. It does not
 After sign-in, Desktop creates a dedicated CLI profile for the current Multica service and uses it to start the daemon. The profile lives at:
 
 ```text
-~/.multica/profiles/desktop-<host>/
+~/.multica/profiles/desktop-local-<host>/
 ```
 
 It never reads or overwrites the default profile you use in the terminal. If you also start another daemon manually, Multica shows them as separate runtimes.
@@ -114,21 +116,11 @@ Open **Settings → Storage** to inspect disk space used by local workspaces on 
 
 ## Updating Desktop
 
-Auto-update is on by default. The app checks for and downloads new versions in the background; once a download finishes, Desktop opens an update prompt once per version in the active window during a quiet moment (with **Restart now**, **Later**, and **See changelog**). Choosing **Later** or dismissing it folds the prompt into the update indicator at the bottom of the app rail across open windows (or a floating card in narrow windows) so you can reopen it anytime, or let the update install on the next quit. Under **Settings → Updates** you can turn off automatic checks or check for new versions manually.
-
-If a manual check or download fails, Settings shows a short message and a **Retry** button. You can keep using the current version while retrying.
-
-Updates are distributed per OS and CPU architecture:
-
-- Windows arm64 and macOS x64 (Intel) each use their own update feed;
-- all other architectures use the default feed;
-- the app matches the update feed automatically, so no manual selection is needed;
-- on Linux, auto-update only works for `.AppImage`; update `.deb` and `.rpm` by installing a new package over the old one;
-- if auto-update fails, likewise install over the top with the matching installer from the downloads page.
+Quit Multica Local and install the new local build manually. Automatic updates are disabled.
 
 ## Connecting to a self-hosted instance
 
-Desktop connects to Multica Cloud by default. To connect to a self-hosted instance, create `desktop.json` inside the `.multica` directory of your home directory with this content:
+Desktop connects to Multica Cloud by default. To connect to a self-hosted instance, create `desktop-local.json` inside the `.multica` directory of your home directory with this content:
 
 ```json
 {
@@ -142,13 +134,13 @@ Desktop connects to Multica Cloud by default. To connect to a self-hosted instan
 
 | Platform | Path |
 | --- | --- |
-| macOS | `/Users/<you>/.multica/desktop.json` |
-| Linux | `/home/<you>/.multica/desktop.json` |
+| macOS | `/Users/<you>/.multica/desktop-local.json` |
+| Linux | `/home/<you>/.multica/desktop-local.json` |
 
 </Tab>
 <Tab value="Windows">
 
-The file path is `C:\Users\<you>\.multica\desktop.json`.
+The file path is `C:\Users\<you>\.multica\desktop-local.json`.
 
 Notepad and PowerShell redirection easily produce a file Desktop can't read (see [Windows: check the filename and encoding](#windows-check-the-filename-and-encoding)), so create it from PowerShell in one step:
 
@@ -161,7 +153,7 @@ $json = @'
   "apiUrl": "https://api.example.com"
 }
 '@
-[System.IO.File]::WriteAllText("$dir\desktop.json", $json)
+[System.IO.File]::WriteAllText("$dir\desktop-local.json", $json)
 ```
 
 </Tab>
@@ -170,7 +162,7 @@ $json = @'
 These are the default locations. If your home directory has been moved or redirected, use its actual path.
 
 <Callout type="warning">
-This is **not** the CLI's `~/.multica/config.json`, and the key names differ: the CLI uses `server_url`, Desktop uses `apiUrl`. Desktop never reads the CLI's config; it manages a separate daemon profile under `~/.multica/profiles/desktop-<host>/`. Editing `config.json` does not change which server Desktop connects to.
+This is **not** the CLI's `~/.multica/config.json`, and the key names differ: the CLI uses `server_url`, Desktop uses `apiUrl`. Desktop never reads the CLI's config; it manages a separate daemon profile under `~/.multica/profiles/desktop-local-<host>/`. Editing `config.json` does not change which server Desktop connects to.
 </Callout>
 
 `apiUrl` is the backend's public address; it is required and must use `http` or `https`. The other two URLs can be omitted, and Desktop derives them automatically:
@@ -195,7 +187,7 @@ Usually `apiUrl` alone is enough. Override explicitly only when the derivation d
 
 Restart Desktop after saving; the file is read once at startup. The two failure modes look different:
 
-- **File not found** (wrong directory, or a filename that isn't exactly `desktop.json`): Desktop uses the default Cloud configuration and shows no error. So if Desktop still reports a Cloud address and no configuration error, the file is not where Desktop is looking.
+- **File not found** (wrong directory, or a filename that isn't exactly `desktop-local.json`): Desktop uses the default Cloud configuration and shows no error. So if Desktop still reports a Cloud address and no configuration error, the file is not where Desktop is looking.
 - **File found but invalid** (JSON, version, or URLs): Desktop shows a configuration error and does not fall back to Cloud.
 
 Delete the file and restart to return to the default Cloud configuration.
@@ -208,51 +200,10 @@ Desktop can only connect to addresses reachable from both the browser and the ex
 
 Two common ways of writing the file on Windows produce one Desktop can't read:
 
-- **Notepad appends `.txt`.** Saving as `desktop.json` can produce `desktop.json.txt`, which Desktop treats as not found. Turn on file name extensions in Explorer, or pick *All files* in the save dialog. To see the real filename, run `Get-ChildItem "$env:USERPROFILE\.multica" -Filter "desktop.json*"` in PowerShell; the `Name` column must read exactly `desktop.json`.
-- **PowerShell redirection writes UTF-16 or a BOM.** `> desktop.json` and `Out-File` can produce an encoding that fails to parse, which surfaces as a configuration error.
+- **Notepad appends `.txt`.** Saving as `desktop-local.json` can produce `desktop-local.json.txt`, which Desktop treats as not found. Turn on file name extensions in Explorer, or pick *All files* in the save dialog. To see the real filename, run `Get-ChildItem "$env:USERPROFILE\.multica" -Filter "desktop-local.json*"` in PowerShell; the `Name` column must read exactly `desktop-local.json`.
+- **PowerShell redirection writes UTF-16 or a BOM.** `> desktop-local.json` and `Out-File` can produce an encoding that fails to parse, which surfaces as a configuration error.
 
 The PowerShell command in the Windows tab above avoids both.
-
-## Windows Defender flags Multica as a virus
-
-Windows Security reports a threat such as `Trojan:Script/Wacatac.B!ml` and quarantines a file inside the Desktop installation. The affected item is normally the bundled CLI, not the app executable:
-
-```text
-C:\Users\<you>\AppData\Local\Programs\@multicadesktop\resources\app.asar.unpacked\resources\bin\multica.exe
-```
-
-This is a false positive. The `!ml` suffix means the verdict came from Defender's machine-learning heuristics rather than a malware signature. Multica's Windows builds are not Authenticode code-signed yet, and a freshly published unsigned binary that starts background processes and opens network connections is the kind of binary those heuristics readily score as suspicious. Every Windows artifact is built by GitHub Actions from the public source in this repository.
-
-You can verify it yourself: each GitHub release publishes a `checksums.txt` covering every CLI archive.
-
-```powershell
-Get-FileHash .\multica-cli-<version>-windows-amd64.zip -Algorithm SHA256
-```
-
-Compare the hash with the matching line in `checksums.txt` on the [latest release](https://github.com/multica-ai/multica/releases/latest).
-
-Fix it in three steps:
-
-<Steps>
-<Step>
-Restore the quarantined file: Windows Security → *Virus & threat protection* → *Protection history* → select the Multica item → *Actions* → *Restore*.
-</Step>
-<Step>
-Add an exclusion so it isn't quarantined again: *Virus & threat protection* → *Manage settings* → *Exclusions* → *Add an exclusion* → *Folder*, and add both:
-
-- `%LOCALAPPDATA%\Programs\@multicadesktop`
-- `%APPDATA%\Multica`
-
-Both paths matter: when the bundled CLI goes missing, Desktop downloads a replacement into `%APPDATA%\Multica\bin`, so excluding only the install folder leaves you in a loop where the replacement gets quarantined too.
-</Step>
-<Step>
-Report the false positive to Microsoft at [Microsoft Security Intelligence — submit a file](https://www.microsoft.com/en-us/wdsi/filesubmission), choosing *Software developer* and *Incorrectly detected as malware*. That is what gets the detection withdrawn for every user, usually within a few days.
-</Step>
-</Steps>
-
-<Callout type="warning">
-Only add these exclusions if you installed Multica from the [downloads page](https://multica.ai/download) or [GitHub releases](https://github.com/multica-ai/multica/releases) and the checksum matches. An exclusion disables real-time protection for everything in that folder.
-</Callout>
 
 ## Next steps
 

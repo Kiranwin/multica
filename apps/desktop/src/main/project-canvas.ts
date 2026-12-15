@@ -148,7 +148,7 @@ export function setupProjectCanvas(
             join(app.getPath("userData"), "project-versions", target.key, grant.id),
             () => files.entryIdsByPath(target.key),
             checkSession,
-            join(app.getPath("temp"), "Multica", "project-history", target.key, grant.id),
+            join(app.getPath("temp"), app.getName(), "project-history", target.key, grant.id),
           );
           const result = await fn(workspace, { ...target, checkSession }, session?.undo, ...args as T);
           return !session?.closed && request(event, id)?.key === target.key ? result : null;

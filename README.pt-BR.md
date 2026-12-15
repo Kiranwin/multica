@@ -1,3 +1,7 @@
+## Multica Local
+
+O Multica Local usa a base upstream `225664c0` (`local-v1`) e segue em `dev`. As novas versões são instaladas manualmente. As atualizações automáticas do desktop e do daemon integrado estão desativadas. O aplicativo usa o nome `Multica Local` e o protocolo `multica-local://`. O login pelo navegador e as APIs de versões dos projetos exigem web, servidor e desktop compilados a partir da mesma tag.
+
 <div align="center">
 
 <picture>
@@ -327,8 +331,7 @@ Consulte [CONTRIBUTING.md](CONTRIBUTING.md) para ver o fluxo completo, suporte a
 solução de problemas. O cliente iOS fica em [`apps/mobile/`](apps/mobile/) — o
 [guia para iPhone](https://multica.ai/docs/pt-BR/mobile-app#instalando-no-seu-iphone) explica como compilá-lo para o seu próprio dispositivo.
 
-Publicamos novas versões na maioria dos dias úteis, então a `main` avança rápido — faça pull com
-frequência.
+A base local está fixada em `local-v1`. Mantenha as alterações locais seguintes em `dev`.
 
 ---
 

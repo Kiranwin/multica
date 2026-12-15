@@ -190,3 +190,14 @@ describe("setupApplicationMenu", () => {
     expect(electronMock.setApplicationMenu).toHaveBeenCalledTimes(3);
   });
 });
+
+it("omits update actions when the local application supplies no updater", () => {
+  for (const platform of ["darwin", "win32", "linux"] as const) {
+    const items = flatten(buildApplicationMenuTemplate(makeOptions({
+      platform,
+      onCheckForUpdates: undefined,
+      onInstallUpdate: undefined,
+    })));
+    expect(items.some((item) => /Check for Updates|Restart to Update/.test(item.label ?? ""))).toBe(false);
+  }
+});

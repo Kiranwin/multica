@@ -76,7 +76,7 @@ vi.mock("fs", () => ({
 }));
 vi.mock("fs/promises", () => ({
   readFile: vi.fn(async (path: string) => {
-    if (path.endsWith("desktop_prefs.json")) {
+    if (path.endsWith("desktop-local_prefs.json")) {
       return JSON.stringify({ autoStart: true, autoStop: ctx.autoStop });
     }
     if (path.endsWith("daemon.pid")) return "4242";

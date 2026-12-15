@@ -165,7 +165,7 @@ describe("LoginPage", () => {
     expect(screen.getByLabelText("Email")).toBeInTheDocument();
   });
 
-  it("forwards desktop_nonce in the multica:// deep link when already signed in", async () => {
+  it("forwards desktop_nonce in the multica-local:// deep link when already signed in", async () => {
     searchParamsState.params = new URLSearchParams({
       platform: "desktop",
       desktop_nonce: "nonce-xyz-123",
@@ -191,7 +191,7 @@ describe("LoginPage", () => {
       render(<LoginPage />, { wrapper: createWrapper() });
       await waitFor(() => {
         expect(hrefSetter).toHaveBeenCalledWith(
-          "multica://auth/callback?token=handoff-jwt&nonce=nonce-xyz-123",
+          "multica-local://auth/callback?token=handoff-jwt&nonce=nonce-xyz-123",
         );
       });
     } finally {
@@ -209,7 +209,7 @@ describe("LoginPage", () => {
   // Regression: MUL-1080 — if the user is already authenticated on the web
   // and the Desktop app redirects them to /login?platform=desktop, the web
   // must exchange the cookie session for a bearer token and hand it off via
-  // the multica:// deep link, not silently redirect to the workspace page.
+  // the multica-local:// deep link, not silently redirect to the workspace page.
   it("mints a token and deep-links to Desktop when already logged in with platform=desktop", async () => {
     searchParamsState.params = new URLSearchParams({ platform: "desktop" });
     authStateRef.state.user = { id: "u1", email: "test@multica.ai" };
@@ -232,7 +232,7 @@ describe("LoginPage", () => {
       });
       await waitFor(() => {
         expect(hrefSetter).toHaveBeenCalledWith(
-          "multica://auth/callback?token=handoff-jwt",
+          "multica-local://auth/callback?token=handoff-jwt",
         );
       });
       expect(

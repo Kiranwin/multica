@@ -10,7 +10,7 @@
 // version / commit / date.
 //
 // Graceful: if `go` is not installed (e.g. frontend-only contributor), we
-// skip the build and fall through to auto-install at runtime. A genuine
+// skip the build. Packaged apps require a bundled CLI. A genuine
 // Go compile error is fatal — you want that to block dev, not hide.
 
 import { access, chmod, copyFile, mkdir, rm } from "node:fs/promises";
@@ -137,15 +137,13 @@ if (hasGo()) {
 } else {
   console.warn(
     "[bundle-cli] `go` not found in PATH — skipping CLI build. " +
-      "Desktop will use whatever is already in resources/bin/, or fall back " +
-      "to auto-installing the latest release at runtime.",
+      "Development can use its CLI fallbacks. Packaging requires a bundled local CLI.",
   );
 }
 
 if (!(await exists(srcBinary))) {
   console.warn(
-    `[bundle-cli] ${srcBinary} not present — Desktop will fall back to ` +
-      `auto-installing the latest release at runtime.`,
+    `[bundle-cli] ${srcBinary} not present. Packaging requires a bundled local CLI.`,
   );
   await rm(destDir, { recursive: true, force: true });
   process.exit(0);

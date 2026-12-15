@@ -79,11 +79,12 @@ describe("mac-update-floor beforePack hook", () => {
     ).toThrow(/minimumSystemVersion/);
   });
 
-  it("is wired into electron-builder.yml together with the macOS 13 bundle floor", () => {
+  it("retains the macOS 13 bundle floor with publishing disabled", () => {
     const config = yaml.load(
       readFileSync(resolve(desktopRoot, "electron-builder.yml"), "utf8"),
     );
-    expect(config.beforePack).toBe("./scripts/mac-update-floor.cjs");
+    expect(config.beforePack).toBeUndefined();
+    expect(config.publish).toBeNull();
     expect(config.mac.minimumSystemVersion).toBe("13.0.0");
   });
 });

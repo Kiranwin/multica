@@ -1,3 +1,4 @@
+import { DESKTOP_PROTOCOL } from "@multica/core/config/desktop-protocol";
 import { parseWorkspaceSlug } from "./workspace-window";
 
 export const APP_CONNECT_CALLBACK_CHANNEL = "apps:connect-callback";
@@ -37,7 +38,7 @@ function extractWorkspaceSlug(returnTo: string | null): string | null {
 }
 
 /**
- * Parse `multica://apps/callback?...`, delivered by `/apps/return` after a
+ * Parse `multica-local://apps/callback?...`, delivered by `/apps/return` after a
  * browser-based Connect App OAuth flow started from Desktop finishes.
  */
 export function parseAppConnectDeepLink(
@@ -46,7 +47,7 @@ export function parseAppConnectDeepLink(
   try {
     const link = new URL(value);
     if (
-      link.protocol !== "multica:" ||
+      link.protocol !== `${DESKTOP_PROTOCOL}:` ||
       link.host !== "apps" ||
       link.pathname !== "/callback"
     ) {

@@ -103,7 +103,7 @@ let launches = 0;
 async function launchDesktop(outDir: string, label: string): Promise<Desktop> {
   const home = mkdtempSync(join(tmpdir(), "multica-perf-desktop-"));
   mkdirSync(join(home, ".multica"));
-  writeFileSync(join(home, ".multica", "desktop_prefs.json"), JSON.stringify({ autoStart: false, autoStop: false }));
+  writeFileSync(join(home, ".multica", "desktop-local_prefs.json"), JSON.stringify({ autoStart: false, autoStop: false }));
   const executablePath = createRequire(join(DESKTOP_DIR, "package.json"))("electron") as unknown as string;
   const app = await electron.launch({
     executablePath,
@@ -124,8 +124,8 @@ async function launchDesktop(outDir: string, label: string): Promise<Desktop> {
     throw new Error(`refusing to use app data outside this run: ${userData}`);
   }
   const close = async () => {
-    // A dev launch registers itself as the multica:// handler; hand it back.
-    await app.evaluate(({ app }) => app.removeAsDefaultProtocolClient("multica", process.execPath, [app.getAppPath()])).catch(() => {});
+    // A dev launch registers itself as the multica-local:// handler; hand it back.
+    await app.evaluate(({ app }) => app.removeAsDefaultProtocolClient("multica-local", process.execPath, [app.getAppPath()])).catch(() => {});
     await app.close().catch(() => {});
     rmSync(userData, { recursive: true, force: true });
     rmSync(home, { recursive: true, force: true });

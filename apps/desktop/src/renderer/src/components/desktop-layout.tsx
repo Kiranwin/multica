@@ -63,7 +63,6 @@ import { selectLocalDaemonTrayTasks } from "./tray-active-tasks";
 import { TabBar } from "./tab-bar";
 import { TabContent } from "./tab-content";
 import { WindowOverlay } from "./window-overlay";
-import { UpdateNotification } from "./update-notification";
 import { WindowToolbar } from "./window-toolbar";
 import { useWindowChrome } from "@/hooks/use-window-chrome";
 
@@ -394,9 +393,6 @@ function DesktopAppMenuBridge({
         case "open-daemon-logs":
           openLogs();
           return;
-        case "open-updates-settings":
-          nav.push(`${p.settings()}?tab=updates`);
-          return;
       }
     });
   }, []);
@@ -591,7 +587,6 @@ export function DesktopShell() {
                 {slug && (
                   <AppRail
                     topSlot={<RailTopSpacer />}
-                    footerSlot={<UpdateNotification />}
                     // The card starts right under the top bar; the 7px
                     // centres the workspace tile on its header band.
                     className="hidden pt-[7px] md:flex"

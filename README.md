@@ -1,3 +1,9 @@
+## Multica Local
+
+Multica Local freezes upstream at `225664c0` (`local-v1`). Further changes are maintained on `dev`. Install local builds manually. Desktop updates and bundled daemon auto-updates are disabled. The desktop identity is `Multica Local` with the `multica-local://` protocol. Build the matching web, server and desktop from the same release tag for browser sign-in and project version APIs.
+
+Build a macOS Apple Silicon package with `pnpm --filter @multica/desktop package -- --mac --arm64 --publish never`. Artifacts are written to `apps/desktop/dist/local/`. On first launch, close Multica. The local app imports project data and desktop settings once, retaining the originals, and requires a new sign-in.
+
 <div align="center">
 
 <picture>
@@ -319,7 +325,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the full workflow, worktree support, 
 troubleshooting. The iOS client lives in [`apps/mobile/`](apps/mobile/) — its
 [README](apps/mobile/README.md) covers building it onto your own device.
 
-We release most weekdays, so `main` moves quickly — pull often.
+The local baseline is frozen at `local-v1`. Maintain further local changes on `dev`.
 
 ---
 

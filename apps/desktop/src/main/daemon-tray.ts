@@ -728,8 +728,8 @@ export interface BuildDaemonTrayMenuOptions {
   onStartDaemon: () => void;
   onRestartDaemon: () => void;
   onStopDaemon: (activeCount: number) => void;
-  onCheckForUpdates: () => void;
-  onInstallUpdate: () => void;
+  onCheckForUpdates?: () => void;
+  onInstallUpdate?: () => void;
   onQuit: () => void;
 }
 
@@ -868,20 +868,13 @@ export function buildDaemonTrayMenuTemplate(
     items.push({ label: statusLine, enabled: false });
   }
 
-  // 5. Updates + Quit
-  items.push(
-    { type: "separator" },
-    updateState.status === "downloaded"
-      ? {
-          label: copy.restartToUpdate(updateState.version),
-          click: () => onInstallUpdate(),
-        }
-      : {
-          label: copy.checkForUpdates,
-          click: () => onCheckForUpdates(),
-        },
-    { label: copy.quit(appName), click: () => onQuit() },
-  );
+  items.push({ type: "separator" });
+  if (updateState.status === "downloaded" && onInstallUpdate) {
+    items.push({ label: copy.restartToUpdate(updateState.version), click: onInstallUpdate });
+  } else if (onCheckForUpdates) {
+    items.push({ label: copy.checkForUpdates, click: onCheckForUpdates });
+  }
+  items.push({ label: copy.quit(appName), click: () => onQuit() });
 
   return items;
 }
@@ -919,8 +912,8 @@ export function setupDaemonTray(options: {
   onStartDaemon: () => void;
   onRestartDaemon: () => void;
   onStopDaemon: (activeCount: number) => void;
-  onCheckForUpdates: () => void;
-  onInstallUpdate: () => void;
+  onCheckForUpdates?: () => void;
+  onInstallUpdate?: () => void;
   onQuit: () => void;
 }): DaemonTrayController {
   const platform = options.platform ?? process.platform;

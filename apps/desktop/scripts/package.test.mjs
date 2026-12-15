@@ -290,8 +290,7 @@ describe("builderArgsForTarget", () => {
       "--arm64",
       "--publish",
       "never",
-      "-c.directories.output=dist/win-arm64",
-      "-c.publish.channel=latest-arm64",
+      "-c.directories.output=dist/local/win-arm64",
     ]);
   });
 
@@ -316,11 +315,11 @@ describe("builderArgsForTarget", () => {
       "--x64",
       "--publish",
       "always",
-      "-c.directories.output=dist/win-x64",
+      "-c.directories.output=dist/local/win-x64",
     ]);
   });
 
-  it("isolates the macOS x64 feed and platform floor", () => {
+  it("builds macOS x64 without a publish channel", () => {
     expect(
       builderArgsForTarget(
         { platform: "mac", arch: "x64" },
@@ -342,12 +341,11 @@ describe("builderArgsForTarget", () => {
       "--x64",
       "--publish",
       "always",
-      "-c.directories.output=dist/mac-x64",
-      "-c.publish.channel=latest-x64",
+      "-c.directories.output=dist/local/mac-x64",
     ]);
   });
 
-  it("keeps macOS arm64 on the existing latest-mac update channel", () => {
+  it("builds macOS arm64 without a publish channel", () => {
     expect(
       builderArgsForTarget(
         { platform: "mac", arch: "arm64" },
@@ -367,7 +365,7 @@ describe("builderArgsForTarget", () => {
       "--arm64",
       "--publish",
       "always",
-      "-c.directories.output=dist/mac-arm64",
+      "-c.directories.output=dist/local/mac-arm64",
     ]);
   });
 

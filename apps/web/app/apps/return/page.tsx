@@ -18,7 +18,7 @@ import {
 
 /**
  * `/apps/return` — browser landing page after an app OAuth flow started from
- * Desktop finishes. Automatically hands control back via `multica://apps/callback`
+ * Desktop finishes. Automatically hands control back via `multica-local://apps/callback`
  * without requiring a web session, and keeps a manual button if the browser
  * blocks or dismisses the automatic protocol prompt.
  */

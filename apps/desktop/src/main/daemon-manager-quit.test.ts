@@ -7,6 +7,7 @@ const context = vi.hoisted(() => ({
   beforeQuit: null as null | ((event: { preventDefault: () => void }) => void),
   quit: vi.fn(), emit: vi.fn(), dialog: vi.fn(), exec: vi.fn(), health: vi.fn(), readPort: vi.fn(), exists: vi.fn(), install: vi.fn(),
   pid: null as number | null,
+  packaged: false,
   autoStart: false, autoStop: true, locale: "en", holdStart: false,
   windows: [] as Array<{
     isDestroyed: () => boolean; isVisible: () => boolean;
@@ -18,6 +19,7 @@ const context = vi.hoisted(() => ({
 vi.mock("electron", () => ({
   net: { fetch: context.fetch },
   app: {
+    get isPackaged() { return context.packaged; },
     getAppPath: () => "/test/desktop", getPreferredSystemLanguages: () => [context.locale],
     on: (_event: string, handler: (event: { preventDefault: () => void }) => void) => { context.beforeQuit = handler; },
     quit: context.quit, emit: context.emit,
@@ -38,7 +40,7 @@ vi.mock("fs/promises", async (original) => ({
       if (context.pid !== null) return String(context.pid);
       throw Object.assign(new Error("No PID file"), { code: "ENOENT" });
     }
-    return path.endsWith("desktop_prefs.json")
+    return path.endsWith("desktop-local_prefs.json")
       ? JSON.stringify({ autoStart: context.autoStart, autoStop: context.autoStop })
       : JSON.stringify({ server_url: "https://example.test", token: "test-token" });
   }),
@@ -83,7 +85,7 @@ describe("desktop daemon lifecycle", () => {
   beforeEach(() => {
     vi.resetModules(); vi.clearAllMocks(); vi.useFakeTimers(); context.handlers.clear();
     context.autoStart = false; context.autoStop = true; context.locale = "en"; context.holdStart = false;
-    context.windows = [];
+    context.windows = []; context.packaged = false;
     context.pid = null; context.readPort.mockResolvedValue(null);
     context.exists.mockReturnValue(true); context.install.mockReset();
     context.finishStart = null; context.finishStop = null;
@@ -99,6 +101,18 @@ describe("desktop daemon lifecycle", () => {
     vi.spyOn(console, "warn").mockImplementation(() => {});
   });
   afterEach(() => { vi.clearAllTimers(); vi.useRealTimers(); vi.restoreAllMocks(); });
+
+  it("requires the bundled CLI in a packaged local app", async () => {
+    context.packaged = true;
+    context.exists.mockReturnValue(false);
+    context.health.mockResolvedValue(null);
+    const { setupDaemonManager } = await import("./daemon-manager");
+    setupDaemonManager(() => null);
+    await context.handlers.get("daemon:set-target-api-url")!({}, "https://example.test");
+    await expect(context.handlers.get("daemon:is-cli-installed")!({})).resolves.toBe(false);
+    expect(context.install).not.toHaveBeenCalled();
+    expect(context.exec).not.toHaveBeenCalled();
+  });
 
   it("leaves an already prevented quit to the Windows updater", async () => {
     await setup();
@@ -133,7 +147,7 @@ describe("desktop daemon lifecycle", () => {
       message: "1 run is active on this device.",
       buttons: ["Cancel", "Stop now and quit"], defaultId: 0,
     }));
-    expect(context.exec).toHaveBeenCalledWith(expect.any(String), ["daemon", "stop", "--force", "--profile", "desktop-example.test"], expect.objectContaining({ timeout: 55_000 }), expect.any(Function));
+    expect(context.exec).toHaveBeenCalledWith(expect.any(String), ["daemon", "stop", "--force", "--profile", "desktop-local-example.test"], expect.objectContaining({ timeout: 55_000 }), expect.any(Function));
     expect(context.quit).not.toHaveBeenCalled();
     context.finishStop!();
     await vi.waitFor(() => expect(context.quit).toHaveBeenCalledOnce());

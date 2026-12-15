@@ -605,7 +605,7 @@ export function createZhDict(): LandingDict {
           "小队交接会显示交给了谁及原因，达到上限、运行失败或小队归档时交回队长。",
           "使用 Hermes 0.22.3 及以上版本时，可在 Issue 和聊天中给运行中的 Hermes 追加指令。",
           "在聊天的「唤醒」面板里直接修改唤醒时间。",
-          "multica://open/chat 链接可在桌面端打开指定聊天，已打开的标签页会直接复用。",
+          "multica-local://open/chat 链接可在桌面端打开指定聊天，已打开的标签页会直接复用。",
           "运行时列表会显示每个运行时的共享范围，所有者可直接在列表里修改。",
         ],
         improvements: [

@@ -620,7 +620,7 @@ export function createEnDict(): LandingDict {
           "Squad handoffs show where work went and why; limits, failed runs, and archived squads return it to the leader.",
           "Send follow-up instructions to a running Hermes agent in Issues and Chat with Hermes 0.22.3 or later.",
           "Change a wakeup's timing from the Wakeups panel in Chat.",
-          "multica://open/chat links open a chat in the desktop app, reusing its tab if it's already open.",
+          "multica-local://open/chat links open a chat in the desktop app, reusing its tab if it's already open.",
           "The runtime list shows who each runtime is shared with, and owners can change it right there.",
         ],
         improvements: [

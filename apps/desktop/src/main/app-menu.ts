@@ -587,8 +587,8 @@ export interface BuildApplicationMenuOptions {
   onNewWindow: () => void;
   onCloseTab: () => void;
   onZoom: (action: "in" | "out" | "reset") => void;
-  onCheckForUpdates: () => void;
-  onInstallUpdate: () => void;
+  onCheckForUpdates?: () => void;
+  onInstallUpdate?: () => void;
   onOpenDocs: () => void;
   onReportIssue: () => void;
 }
@@ -635,11 +635,11 @@ export function buildApplicationMenuTemplate(
     updateState.status === "downloaded"
       ? {
           label: copy.restartToUpdate(updateState.version),
-          click: () => onInstallUpdate(),
+          click: onInstallUpdate,
         }
       : {
           label: copy.checkForUpdates,
-          click: () => onCheckForUpdates(),
+          click: onCheckForUpdates,
         };
 
   const viewSubmenu: MenuItemConstructorOptions[] = [
@@ -828,7 +828,7 @@ export function buildApplicationMenuTemplate(
     ...(!isMac
       ? ([
           { type: "separator" },
-          updateItem,
+          ...(updateItem.click ? [updateItem] : []),
           { role: "about", label: copy.about(appName) },
         ] satisfies MenuItemConstructorOptions[])
       : []),
@@ -842,7 +842,7 @@ export function buildApplicationMenuTemplate(
       label: appName,
       submenu: [
         { role: "about", label: copy.about(appName) },
-        updateItem,
+        ...(updateItem.click ? [updateItem] : []),
         { type: "separator" },
         {
           label: copy.settings,
@@ -894,8 +894,8 @@ export function setupApplicationMenu(options: {
   onNewWindow: () => void;
   onCloseTab: () => void;
   onZoom: (action: "in" | "out" | "reset") => void;
-  onCheckForUpdates: () => void;
-  onInstallUpdate: () => void;
+  onCheckForUpdates?: () => void;
+  onInstallUpdate?: () => void;
   onOpenDocs: () => void;
   onReportIssue: () => void;
 }): ApplicationMenuController {

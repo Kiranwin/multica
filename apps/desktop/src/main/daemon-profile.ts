@@ -5,7 +5,7 @@ import { join } from "path";
 export const DEFAULT_HEALTH_PORT = 19514;
 
 /**
- * Desktop owns only `~/.multica/profiles/desktop-<host>/`. The default profile
+ * Desktop owns only `~/.multica/profiles/desktop-local-<host>/`. The default profile
  * at `~/.multica/` — config, daemon log, and health port 19514 — belongs to the
  * user's terminal CLI and must never be read, written, probed, or passed to the
  * bundled CLI.
@@ -24,14 +24,14 @@ export function assertResolvedProfile(profile: string): void {
 
 // Desktop owns a dedicated CLI profile named after the target API host, so it
 // never reads or writes the user's hand-configured profiles. Profile dir:
-//   ~/.multica/profiles/desktop-<host>/
+//   ~/.multica/profiles/desktop-local-<host>/
 export function deriveProfileName(targetUrl: string): string {
   try {
     const url = new URL(targetUrl);
     const host = url.host.replace(/:/g, "-").toLowerCase();
-    return `desktop-${host}`;
+    return `desktop-local-${host}`;
   } catch {
-    return "desktop";
+    return "desktop-local";
   }
 }
 

@@ -338,20 +338,8 @@ export function builderArgsForTarget(
   builderArgs.push(...parsed.sharedArgs);
   if (useScopedOutputDir) {
     builderArgs.push(
-      `-c.directories.output=dist/${target.platform}-${target.arch}`,
+      `-c.directories.output=dist/local/${target.platform}-${target.arch}`,
     );
-  }
-  // electron-builder only adds an architecture suffix to Linux update
-  // metadata. Windows x64/arm64 would both publish `latest.yml`, while macOS
-  // arm64/x64 would both publish `latest-mac.yml`. Keep the established x64
-  // Windows and arm64 macOS feeds unchanged for installed clients, and route
-  // the additional architectures to explicit channels. updater.ts pins the
-  // matching channel at runtime.
-  if (target.platform === "win" && target.arch === "arm64") {
-    builderArgs.push("-c.publish.channel=latest-arm64");
-  }
-  if (target.platform === "mac" && target.arch === "x64") {
-    builderArgs.push("-c.publish.channel=latest-x64");
   }
   return builderArgs;
 }
@@ -359,6 +347,10 @@ export function builderArgsForTarget(
 function main() {
   const passthrough = stripLeadingSeparator(process.argv.slice(2));
   const parsed = parsePackageArgs(passthrough);
+  if (!parsed.sharedArgs.includes("--publish")) parsed.sharedArgs.push("--publish", "never");
+  if (parsed.sharedArgs[parsed.sharedArgs.indexOf("--publish") + 1] !== "never") {
+    throw new Error("Multica Local packages are distributed manually");
+  }
   const buildMatrix = resolveBuildMatrix(parsed);
   console.log(
     `[package] build matrix → ${buildMatrix.map(formatTarget).join(", ")}`,
@@ -371,7 +363,7 @@ function main() {
   // cross-arch contamination that broke the Intel DMG, because the first
   // arch writes into dist/ mid-run before the next arch is packaged; the
   // `!dist/**` files exclusion is what actually guarantees isolation.
-  const distDir = resolve(desktopRoot, "dist");
+  const distDir = resolve(desktopRoot, "dist", "local");
   rmSync(distDir, { recursive: true, force: true });
   console.log(`[package] cleaned output dir → ${distDir}`);
 

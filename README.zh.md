@@ -1,3 +1,9 @@
+## Multica Local
+
+Multica Local 的上游基线固定在 `225664c0`（`local-v1`），后续在 `dev` 独立维护。新版采用手动安装，桌面端和内置守护进程均已停用自动更新。客户端身份为 `Multica Local`，协议为 `multica-local://`。浏览器登录和项目版本 API 需要使用同一发布标签构建的 Web、服务端与桌面端。
+
+macOS Apple Silicon 打包命令为 `pnpm --filter @multica/desktop package -- --mac --arm64 --publish never`，产物位于 `apps/desktop/dist/local/`。首次启动前退出 Multica，本地版会一次性复制项目数据和桌面配置，保留原始数据，并要求重新登录。
+
 <div align="center">
 
 <picture>
@@ -301,7 +307,7 @@ make dev
 iOS 客户端在 [`apps/mobile/`](apps/mobile/)，怎么编译装到自己的设备上见它的
 [README](apps/mobile/README.md)。
 
-我们几乎每个工作日都发版，`main` 走得很快——记得常拉最新代码。
+本地版基线固定在 `local-v1`，后续变更在 `dev` 独立维护。
 
 ---
 

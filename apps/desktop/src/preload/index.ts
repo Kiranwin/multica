@@ -3,12 +3,6 @@ import { electronAPI } from "@electron-toolkit/preload";
 import type { RuntimeConfigResult } from "../shared/runtime-config";
 import { PROJECT_CANVAS_IPC, PROJECT_FILES_IPC, type ProjectCanvasAPI, type ProjectFilesAPI } from "../shared/project-files";
 import type { FreezeBreadcrumb } from "../shared/freeze-breadcrumb";
-import type {
-  ManualUpdateCheckResult,
-  UpdatePromptState,
-  UpdaterDownloadState,
-  UpdaterPreferences,
-} from "../shared/updater-types";
 import {
   RENDERER_ROUTE_CONTEXT_CHANNEL,
   type RendererRouteContextInput,
@@ -623,54 +617,10 @@ const daemonAPI = {
     ipcRenderer.invoke("daemon:reveal-storage-path", targetPath),
 };
 
-const updaterAPI = {
-  getDownloadState: (): Promise<UpdaterDownloadState> => ipcRenderer.invoke("updater:get-download-state"),
-  getPromptState: (): Promise<UpdatePromptState> => ipcRenderer.invoke("updater:get-prompt-state"),
-  onPromptState: (callback: (state: UpdatePromptState) => void) => {
-    const handler = (_: unknown, state: UpdatePromptState) => callback(state);
-    ipcRenderer.on("updater:prompt-state", handler);
-    return () => ipcRenderer.removeListener("updater:prompt-state", handler);
-  },
-  dismissPrompt: (version: string): Promise<void> =>
-    ipcRenderer.invoke("updater:dismiss-prompt", version),
-  onDownloadState: (callback: (state: UpdaterDownloadState) => void) => {
-    const handler = (_: unknown, state: UpdaterDownloadState) => callback(state);
-    ipcRenderer.on("updater:download-state", handler);
-    return () => ipcRenderer.removeListener("updater:download-state", handler);
-  },
-  onUpdateAvailable: (callback: (info: { version: string; releaseNotes?: string }) => void) => {
-    const handler = (_: unknown, info: { version: string; releaseNotes?: string }) => callback(info);
-    ipcRenderer.on("updater:update-available", handler);
-    return () => ipcRenderer.removeListener("updater:update-available", handler);
-  },
-  onDownloadProgress: (callback: (progress: { percent: number }) => void) => {
-    const handler = (_: unknown, progress: { percent: number }) => callback(progress);
-    ipcRenderer.on("updater:download-progress", handler);
-    return () => ipcRenderer.removeListener("updater:download-progress", handler);
-  },
-  onUpdateDownloaded: (
-    callback: (info: { version: string; releaseNotes?: string }) => void,
-  ) => {
-    const handler = (_: unknown, info: { version: string; releaseNotes?: string }) =>
-      callback(info);
-    ipcRenderer.on("updater:update-downloaded", handler);
-    return () => ipcRenderer.removeListener("updater:update-downloaded", handler);
-  },
-  downloadUpdate: () => ipcRenderer.invoke("updater:download"),
-  installUpdate: () => ipcRenderer.invoke("updater:install"),
-  getPreferences: (): Promise<UpdaterPreferences> =>
-    ipcRenderer.invoke("updater:get-preferences"),
-  setAutomaticUpdates: (enabled: boolean): Promise<UpdaterPreferences> =>
-    ipcRenderer.invoke("updater:set-automatic-updates", enabled),
-  checkForUpdates: (): Promise<ManualUpdateCheckResult> =>
-    ipcRenderer.invoke("updater:check"),
-};
-
 if (process.contextIsolated) {
   contextBridge.exposeInMainWorld("electron", electronAPI);
   contextBridge.exposeInMainWorld("desktopAPI", desktopAPI);
   contextBridge.exposeInMainWorld("daemonAPI", daemonAPI);
-  contextBridge.exposeInMainWorld("updater", updaterAPI);
 } else {
   // @ts-expect-error - fallback for non-isolated context
   window.electron = electronAPI;
@@ -678,6 +628,4 @@ if (process.contextIsolated) {
   window.desktopAPI = desktopAPI;
   // @ts-expect-error - fallback for non-isolated context
   window.daemonAPI = daemonAPI;
-  // @ts-expect-error - fallback for non-isolated context
-  window.updater = updaterAPI;
 }

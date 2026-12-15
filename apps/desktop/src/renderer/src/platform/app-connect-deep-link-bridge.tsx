@@ -7,7 +7,7 @@ import { connectedAppsKeys } from "@multica/core/connected-apps";
 import { useT } from "@multica/views/i18n";
 
 /**
- * Handles `multica://apps/callback` deep links delivered when a Connect App
+ * Handles `multica-local://apps/callback` deep links delivered when a Connect App
  * OAuth flow started from Desktop finishes in the system browser. Refreshes
  * connected-app queries and surfaces the result toast in Desktop.
  */

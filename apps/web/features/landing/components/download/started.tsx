@@ -1,5 +1,6 @@
 "use client";
 
+import { DESKTOP_PROTOCOL } from "@multica/core/config/desktop-protocol";
 import type { ComponentType, ReactNode } from "react";
 import { ArrowUpRight, Check, Star } from "@multica/ui/icons";
 import { cn } from "@multica/ui/lib/utils";
@@ -14,7 +15,7 @@ import { DiscordMark, GitHubMark, XMark, discordUrl, githubUrl, twitterUrl } fro
 const AGENTS = ["Claude Code", "Codex", "OpenCode"] as const;
 
 /** Opens the installed desktop app, or does nothing when it is not installed yet. */
-const OPEN_APP_URL = "multica://open";
+const OPEN_APP_URL = `${DESKTOP_PROTOCOL}://open`;
 
 type InstallStep = "dmg" | "zip" | "exe" | "appImage" | "deb" | "rpm";
 

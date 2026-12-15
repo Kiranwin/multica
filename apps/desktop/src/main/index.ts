@@ -1,6 +1,6 @@
+import { DESKTOP_PROTOCOL } from "@multica/core/config/desktop-protocol";
 import {
   app,
-  autoUpdater as nativeAutoUpdater,
   BrowserWindow,
   dialog,
   ipcMain,
@@ -14,13 +14,9 @@ import { join } from "path";
 import { pathToFileURL } from "url";
 import { electronApp, optimizer, is } from "@electron-toolkit/utils";
 import fixPath from "fix-path";
-import { createElectronBusyInstallPrompt, setupAutoUpdater } from "./updater";
+import { migrateLocalData } from "./local-migration";
 import { getEffectiveDialogLocale, setAppDialogLocale } from "./dialog-locale";
-import {
-  prepareDaemonForUpdateInstall,
-  resumeDaemonAfterAbortedUpdateInstall,
-  setupDaemonManager,
-} from "./daemon-manager";
+import { setupDaemonManager } from "./daemon-manager";
 import { setupLocalDirectory } from "./local-directory";
 import { setupProjectCanvas } from "./project-canvas";
 import { cleanupProjectHistoryPreviews } from "./project-version-workspace";
@@ -199,7 +195,7 @@ if (process.platform !== "win32") {
 // Before anything can log: release builds write to stdout/stderr too.
 ignoreBrokenStdio();
 
-const PROTOCOL = "multica";
+const PROTOCOL = DESKTOP_PROTOCOL;
 const devLog = is.dev ? createBestEffortDevLog() : undefined;
 
 // Where the main process parks a freeze/crash breadcrumb until the next
@@ -407,7 +403,7 @@ function handleDeepLink(url: string): void {
     const parsed = new URL(url);
     if (parsed.protocol !== `${PROTOCOL}:`) return;
 
-    // multica://auth/callback?token=<jwt>&nonce=<nonce>
+    // multica-local://auth/callback?token=<jwt>&nonce=<nonce>
     if (parsed.hostname === "auth" && parsed.pathname === "/callback") {
       const token = parsed.searchParams.get("token");
       const nonce = parsed.searchParams.get("nonce");
@@ -423,7 +419,7 @@ function handleDeepLink(url: string): void {
       return;
     }
 
-    // multica://invite/<invitationId>
+    // multica-local://invite/<invitationId>
     // Dispatched from the web invite page when the user chooses "Open in
     // desktop app". The renderer opens the invite overlay — no tab, no
     // route persistence, so deep-linking the same invite twice stays safe.
@@ -433,7 +429,7 @@ function handleDeepLink(url: string): void {
       return;
     }
 
-    // multica://apps/callback?app_connected=<slug>&return_to=<path>
+    // multica-local://apps/callback?app_connected=<slug>&return_to=<path>
     if (parsed.hostname === "apps" && parsed.pathname === "/callback") {
       const callback = parseAppConnectDeepLink(url);
       if (!callback) return;
@@ -457,7 +453,7 @@ function handleDeepLink(url: string): void {
       return;
     }
 
-    // multica://open/issue?url=… and multica://open/chat?url=…
+    // multica-local://open/issue?url=… and multica-local://open/chat?url=…
     if (
       parsed.hostname === "open" &&
       (parsed.pathname === "/issue" || parsed.pathname === "/chat")
@@ -863,18 +859,9 @@ const DEV_APP_NAME = process.env.DESKTOP_APP_SUFFIX
   ? `Multica Canary ${process.env.DESKTOP_APP_SUFFIX}`
   : "Multica Canary";
 
-if (is.dev) {
-  app.setName(DEV_APP_NAME);
-  app.setPath("userData", join(app.getPath("appData"), DEV_APP_NAME));
-} else {
-  // Pin the production app name in code. Electron's Linux WM_CLASS is set
-  // from app.getName() when the first BrowserWindow is realized; the
-  // packaged ASAR's package.json `productName` already steers app.getName()
-  // to "Multica", but anchoring it here makes WM_CLASS ↔ StartupWMClass
-  // (declared in electron-builder.yml) survive a regression in
-  // productName / the build pipeline. Must run before requestSingleInstanceLock().
-  app.setName("Multica");
-}
+const appName = is.dev ? DEV_APP_NAME : "Multica Local";
+app.setName(appName);
+app.setPath("userData", join(app.getPath("appData"), appName));
 
 // --- Protocol registration -----------------------------------------------
 
@@ -930,9 +917,18 @@ if (!gotTheLock) {
   if (devAuthToken) dispatchToMainRenderer("auth:token", devAuthToken);
 
   app.whenReady().then(async () => {
+    if (!is.dev) {
+      try {
+        await migrateLocalData(app.getPath("appData"), app.getPath("userData"), app.getPath("home"));
+      } catch (error) {
+        dialog.showErrorBox("Multica Local", `Could not import project data. Restart to retry.\n${error}`);
+        app.quit();
+        return;
+      }
+    }
     void Promise.all([
       cleanupProjectHistoryPreviews(join(app.getPath("userData"), "project-versions")),
-      cleanupProjectHistoryPreviews(join(app.getPath("temp"), "Multica", "project-history")),
+      cleanupProjectHistoryPreviews(join(app.getPath("temp"), app.getName(), "project-history")),
     ]).catch((error: unknown) => {
       console.warn("Could not clean expired project history previews", error);
     });
@@ -957,7 +953,7 @@ if (!gotTheLock) {
     });
 
     electronApp.setAppUserModelId(
-      is.dev ? "ai.multica.desktop.dev" : "ai.multica.desktop",
+      is.dev ? "io.github.kiranwin.multica.local.dev" : "io.github.kiranwin.multica.local",
     );
 
     // macOS: replace the default Electron dock icon with the bundled logo
@@ -1050,7 +1046,7 @@ if (!gotTheLock) {
     });
 
     // Sync IPC: preload exposes the validated runtime config before renderer
-    // boot. If desktop.json exists but is invalid, renderer receives the
+    // boot. If desktop-local.json exists but is invalid, renderer receives the
     // blocking error and must not silently fall back to the cloud defaults.
     ipcMain.on("runtime-config:get", (event) => {
       event.returnValue = runtimeConfigResult;
@@ -1338,32 +1334,6 @@ if (!gotTheLock) {
       dispatchToMainRenderer(NEW_WINDOW_SHORTCUT_CHANNEL, null, source);
     };
 
-    // Register first so the update quit gate can block daemon autoStop.
-    const updaterController = setupAutoUpdater(() => mainWindows.all(), {
-      // Windows only (the updater ignores it elsewhere): stop the bundled
-      // daemon before the installer runs so multica.exe is replaced. #8823
-      daemonGate: {
-        prepare: prepareDaemonForUpdateInstall,
-        resumeAfterAbortedInstall: resumeDaemonAfterAbortedUpdateInstall,
-        confirmInstallWhileBusy: createElectronBusyInstallPrompt((options) => {
-          const parent = mainWindows.mostRecent();
-          return parent && !parent.isDestroyed()
-            ? dialog.showMessageBox(parent, options)
-            : dialog.showMessageBox(options);
-        }, getEffectiveLocale),
-      },
-      onDownloadStateChange: (state) => {
-        appMenuController?.setUpdateState(state);
-        daemonTrayController?.setUpdateState(state);
-      },
-      getPreferredPromptWindow: () => {
-        const focused = BrowserWindow.getFocusedWindow();
-        if (focused && !focused.isDestroyed() && mainWindows.has(focused)) {
-          return focused;
-        }
-        return mainWindows.mostRecent();
-      },
-    });
     const daemonController = setupDaemonManager(
       () => mainWindows.mostRecent(),
       () => mainWindows.all(),
@@ -1377,13 +1347,6 @@ if (!gotTheLock) {
       },
     );
 
-    const handleCheckForUpdates = () => {
-      dispatchAppMenuCommand("open-updates-settings");
-      void updaterController.checkForUpdates();
-    };
-    const handleInstallUpdate = () => {
-      void updaterController.installUpdate();
-    };
     const handleZoom = (action: "in" | "out" | "reset") => {
       const target = BrowserWindow.getFocusedWindow() ?? mainWindows.mostRecent();
       if (!target || target.isDestroyed()) return;
@@ -1430,8 +1393,6 @@ if (!gotTheLock) {
         }
       },
       onZoom: handleZoom,
-      onCheckForUpdates: handleCheckForUpdates,
-      onInstallUpdate: handleInstallUpdate,
       onOpenDocs: () => {
         void openExternalSafely("https://multica.ai/docs");
       },
@@ -1493,8 +1454,6 @@ if (!gotTheLock) {
       onStopDaemon: (activeCount) => {
         void stopDaemonFromTray(activeCount);
       },
-      onCheckForUpdates: handleCheckForUpdates,
-      onInstallUpdate: handleInstallUpdate,
       onQuit: () => app.quit(),
     });
     applyUnreadBadge();
@@ -1518,9 +1477,6 @@ if (!gotTheLock) {
     setupThemeFolder();
     setupVoiceInput();
 
-    // Registered after the updater and daemon gates, so a quit they hold
-    // (busy daemon, pending install) leaves the session writable; only the
-    // quit that actually proceeds freezes it.
     app.on("before-quit", (event) => {
       if (event.defaultPrevented) return;
       freezeWindowSession();
@@ -1529,11 +1485,6 @@ if (!gotTheLock) {
       daemonTrayController?.destroy();
       daemonTrayController = null;
     });
-    // macOS quitAndInstall closes every window before before-quit fires.
-    if (process.platform === "darwin") {
-      nativeAutoUpdater.on("before-quit-for-update", freezeWindowSession);
-    }
-
     app.on("activate", () => {
       const window = ensureMainWindow();
       if (window) focusWindow(window);

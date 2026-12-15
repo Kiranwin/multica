@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { parseIssueDeepLink } from "./issue-deep-link";
 
-const link = (url: string) => `multica://open/issue?url=${encodeURIComponent(url)}`;
+const link = (url: string) => `multica-local://open/issue?url=${encodeURIComponent(url)}`;
 
 describe("parseIssueDeepLink", () => {
   it("keeps the workspace, query and comment on a self-hosted instance", () => {
@@ -34,9 +34,9 @@ describe("parseIssueDeepLink", () => {
   });
 
   it.each([
-    "multica://open/issue",
+    "multica-local://open/issue",
     "https://open/issue?url=https://tasks.example/acme/issues/ACM-42",
-    "multica://auth/callback?token=secret",
+    "multica-local://auth/callback?token=secret",
     link("javascript:alert(1)"),
     link("file:///acme/issues/ACM-42"),
     link("https://user:secret@tasks.example/acme/issues/ACM-42"),
@@ -49,7 +49,7 @@ describe("parseIssueDeepLink", () => {
   });
 });
 
-const chatLink = (url: string) => `multica://open/chat?url=${encodeURIComponent(url)}`;
+const chatLink = (url: string) => `multica-local://open/chat?url=${encodeURIComponent(url)}`;
 
 describe("parseIssueDeepLink for chats", () => {
   it("opens the chat session named in the link", () => {
@@ -83,7 +83,7 @@ describe("parseIssueDeepLink for chats", () => {
     chatLink("https://tasks.example/acme%2Fevil/chat"),
     chatLink("https://tasks.example/acme/chat?session=../settings"),
     chatLink("https://tasks.example/acme/chat?session="),
-    "multica://open/settings?url=https%3A%2F%2Ftasks.example%2Facme%2Fchat",
+    "multica-local://open/settings?url=https%3A%2F%2Ftasks.example%2Facme%2Fchat",
   ])("ignores a link whose kind and address do not match: %s", (url) => {
     expect(parseIssueDeepLink(url, "https://tasks.example")).toBeNull();
   });

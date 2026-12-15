@@ -73,7 +73,7 @@ import { daemonSpawnEnv } from "./daemon-spawn-env";
 import { focusEnvironmentAt, type FocusEnvironmentResult } from "./environment-focus";
 
 const POLL_INTERVAL_MS = 5_000;
-const PREFS_PATH = join(homedir(), ".multica", "desktop_prefs.json");
+const PREFS_PATH = join(homedir(), ".multica", "desktop-local_prefs.json");
 const LOG_TAIL_RETRY_MS = 2_000;
 const LOG_TAIL_MAX_RETRIES = 5;
 // How long a start may sit in "starting" (with no /health) before we probe the
@@ -790,10 +790,11 @@ async function probeCliBinary(
  * Returns a usable `multica` binary path. Priority:
  *   1. Cached result from a previous successful resolve.
  *   2. Bundled binary shipped with the Desktop app (`bundle-cli.mjs`).
+ * Development also supports the following fallbacks.
  *   3. Managed binary already installed in userData (`managedCliPath`).
  *   4. Download + install latest release into userData.
  *   5. `multica` on PATH (dev convenience / user-installed via brew).
- * Returns `null` only when all of the above fail.
+ * Packaged apps require the bundled binary. Returns `null` when resolution fails.
  *
  * Bundled is preferred so Desktop iterates in lockstep with Go changes in
  * the same repo — avoids the 404 / stale-API problem when the Desktop's
@@ -817,6 +818,13 @@ async function resolveCliBinary(): Promise<string | null> {
         cachedCliBinaryVersion = version;
         return bundled;
       }
+    }
+
+    // A damaged local package must not fetch an upstream release or start the system CLI.
+    if (app.isPackaged) {
+      cachedCliBinary = null;
+      cachedCliBinaryVersion = null;
+      return null;
     }
 
     const managed = managedCliPath();
@@ -1310,7 +1318,7 @@ async function startDaemon(
   authExpired = false;
   sendStatus({ state: "starting" });
 
-  const args = ["daemon", "start", ...profileArgs(active.name)];
+  const args = ["daemon", "start", "--no-auto-update", ...profileArgs(active.name)];
 
   return new Promise((resolve) => {
     execFile(
